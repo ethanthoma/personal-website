@@ -35,43 +35,45 @@ templ (p Home) View(posts []internal.Post) {
 		Title: "Ethan Thoma",
 		URL:   "/home",
 	}.View() {
-		<article class="row-start-1 col-[2/-2]">
+		<article class="row-start-1 col-[2/-2] [&_a:not(.work-card)]:text-blue [&>header+div]:mt-m [&>header+div]:space-y-xs">
 			@components.PageHeader{
-				Title:       "Ethan Thoma",
-				Tagline:     "Cofounder @ gentrail.ai",
-				TaglineHref: "https://gentrail.ai",
+				Title:   "Ethan Thoma",
+				Tagline: "Cofounder @ gentrail.ai",
 			}.View() {
-				<p>
-					I work on machine learning, mainly natural language processing and
-					reinforcement learning, with a focus on explainability. I write mostly
-					Python, Gleam, Zig, Odin, and Nix.
+				<p class="text-content/90">
+					I work on machine learning, mainly language models and reinforcement learning. I'm interested in how models represent information and how to make their reasoning understandable and editable. Outside research, I build games and creative tools.
 				</p>
-				<p>
+				<div class="flex flex-wrap items-baseline gap-x-s gap-y-2xs text-s">
 					<a
-						class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue"
+						class="underline cursor-pointer underline-offset-2 decoration-blue/40 hover:decoration-blue"
 						data-email-user="ethanthoma"
 						data-email-domain="gmail.com"
-					>Send me an email</a>, or{ " " }
+					>Email me <span aria-hidden="true">→</span></a>
 					<a
-						class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue"
+						class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue"
 						href="https://raw.githubusercontent.com/ethanthoma/personal-website/main/docs/Resume.pdf"
-					>read my resume</a>.
-				</p>
+					>Read my resume</a>
+				</div>
 			}
-			<h2 class="font-medium uppercase tracking-wider mt-l text-s text-content/60">Featured</h2>
-			<div class="grid sm:grid-cols-2 gap-xs mt-2xs">
-				<a href="https://gentrail.ai" class="block group p-s border border-content/15 hover:border-blue/40">
-					<span class="text-m text-content underline underline-offset-2 decoration-content/40 group-hover:text-blue group-hover:decoration-blue">gentrail.ai</span>
-					<span class="block font-sans text-s mt-3xs text-content/60">Self-hosted platform for AI agent governance and compliance monitoring. I cofounded it.</span>
+			<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">What I'm working on</h2>
+			<div class="grid sm:grid-cols-3 gap-xs mt-xs">
+				<a href="https://matterstateresearch.com" class="border work-card group border-content/35 p-xs text-content/90 hover:border-content/65 focus-visible:outline-offset-4">
+					<h3 class="underline underline-offset-2 decoration-content/40 text-content group-hover:text-blue">Matter State Research</h3>
+					<p class="font-sans leading-normal text-body text-content/90 mt-2xs">Independent research into interpretable language models and structured reasoning.</p>
 				</a>
-				<a href="/tools/globle" class="block group p-s border border-content/15 hover:border-blue/40">
-					<span class="text-m text-content underline underline-offset-2 decoration-content/40 group-hover:text-blue group-hover:decoration-blue">Globle</span>
-					<span class="block font-sans text-s mt-3xs text-content/60">Guess the mystery country. A daily geography game on a 3D globe.</span>
+				<a href="https://gentrail.ai" class="border work-card group border-content/35 p-xs text-content/90 hover:border-content/65 focus-visible:outline-offset-4">
+					<h3 class="underline underline-offset-2 decoration-content/40 text-content group-hover:text-blue">gentrail.ai</h3>
+					<p class="font-sans leading-normal text-body text-content/90 mt-2xs">Co-founded self-hosted AI agent governance and compliance monitoring.</p>
+				</a>
+				<a href="https://holyfurries.com" class="border work-card group border-content/35 p-xs text-content/90 hover:border-content/65 focus-visible:outline-offset-4">
+					<h3 class="underline underline-offset-2 decoration-content/40 text-content group-hover:text-blue">Holy Furries</h3>
+					<p class="font-sans leading-normal text-body text-content/90 mt-2xs">Game studio. Currently building Crowns Adrift, a roguelike city builder.</p>
 				</a>
 			</div>
+			<p class="font-sans text-s mt-xs text-content/60">Something to play: <a href="/tools/globle" class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue">Globle →</a></p>
 			if len(posts) > 0 {
-				<h2 class="font-medium uppercase tracking-wider mt-l text-s text-content/60">Writing</h2>
-				<ol id="posts-list" class="flex flex-col mt-2xs">
+				<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">Writing</h2>
+				<ol id="posts-list" class="flex flex-col mt-3xs">
 					for index, post := range posts {
 						<li
 							if index >= homeListLimit {
@@ -93,13 +95,13 @@ templ (p Home) View(posts []internal.Post) {
 					<button
 						id="show-all-posts"
 						type="button"
-						class="font-sans text-s cursor-pointer py-3xs text-content/50 hover:text-content/80"
+						class="font-sans cursor-pointer hover:underline text-s py-3xs text-content/70 underline-offset-4"
 					>{ fmt.Sprintf("Show all %d posts", len(posts)) }</button>
 				}
 			}
 			if len(projects) > 0 {
-				<h2 class="font-medium uppercase tracking-wider mt-l text-s text-content/60">Projects</h2>
-				<ol id="projects-list" class="flex flex-col mt-2xs">
+				<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">Projects</h2>
+				<ol id="projects-list" class="flex flex-col mt-3xs">
 					for index, project := range projects {
 						{{
 							suffix := ""
@@ -127,7 +129,7 @@ templ (p Home) View(posts []internal.Post) {
 					<button
 						id="show-all-projects"
 						type="button"
-						class="font-sans text-s cursor-pointer py-3xs text-content/50 hover:text-content/80"
+						class="font-sans cursor-pointer hover:underline text-s py-3xs text-content/70 underline-offset-4"
 					>{ fmt.Sprintf("Show all %d projects", len(projects)) }</button>
 				}
 			}
@@ -154,18 +156,18 @@ templ listRowView(row listRow) {
 }
 
 templ listRowInner(row listRow) {
-	<span class="font-mono tabular-nums text-content/60 shrink-0">{ fmt.Sprintf("%03d", row.Total-row.Index-1) }</span>
-	<span class="flex flex-col relative flex-1 items-start sm:flex-row sm:items-baseline min-w-0 gap-3xs sm:gap-xs">
-		<span class="hidden sm:block absolute inset-x-0 h-px top-[calc(0.5lh-0.5px)] bg-content/15"></span>
-		<span class="relative w-full sm:w-auto sm:flex-1 min-w-0">
-			<span class={ "bg-base box-decoration-clone sm:pr-2xs-xs", templ.KV("group-hover:text-blue", row.Href != "") }>
-				{ row.Title }
+	<span class="font-mono tabular-nums text-content/50 shrink-0">{ fmt.Sprintf("%03d", row.Total-row.Index-1) }</span>
+	<span class="flex relative flex-col flex-1 items-start min-w-0 sm:flex-row sm:items-baseline gap-3xs sm:gap-xs">
+		<span class="hidden absolute inset-x-0 h-px sm:block top-[calc(0.5lh-0.5px)] bg-content/15"></span>
+		<span class="relative w-full min-w-0 sm:flex-1 sm:w-auto">
+			<span class="bg-base box-decoration-clone sm:pr-2xs-xs">
+				<span class={ templ.KV("group-hover:underline group-hover:underline-offset-4 group-focus-visible:underline group-focus-visible:underline-offset-4", row.Href != "") }>{ row.Title }</span>
 				if row.Suffix != "" {
 					{ " " }
 					<span class="text-content/60">{ row.Suffix }</span>
 				}
 			</span>
 		</span>
-		<span class="relative tabular-nums shrink-0 bg-base box-decoration-clone sm:pl-2xs-xs text-content/60"><time datetime={ row.Date.Format("2006-01-02") }>{ row.Date.Format("2006-01-02") }</time></span>
+		<span class="relative tabular-nums shrink-0 bg-base box-decoration-clone text-content/60 sm:pl-2xs-xs"><time datetime={ row.Date.Format("2006-01-02") }>{ row.Date.Format("2006-01-02") }</time></span>
 	</span>
 }

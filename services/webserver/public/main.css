@@ -10,6 +10,7 @@
     /* https://utopia.fyi/type/calculator/?c=320,16,1.25,1240,18,1.25,5,2,&s=0.75%7C0.5%7C0.25,1.5%7C2%7C3%7C4%7C6%7C8%7C11%7C15%7C19,3xs-xs%7C2xs-s%7Cxs-m%7Cs-l%7Cm-xl%7Cl-2xl%7Cxl-3xl%7C2xl-4xl%7C3xl-5xl%7C4xl-6xl%7C5xl-6xl%7C6xl-7xl&g=s,l,xl,12 */
 
     --text-s: clamp(0.8rem, 0.7652rem + 0.1739vw, 0.9rem);
+    --text-body: clamp(0.875rem, 0.8315rem + 0.2174vw, 1rem);
     --text-m: clamp(1rem, 0.9565rem + 0.2174vw, 1.125rem);
     --text-l: clamp(1.25rem, 1.1957rem + 0.2717vw, 1.4063rem);
     --text-xl: clamp(1.5rem, 1.3261rem + 0.8696vw, 2rem);
@@ -25,12 +26,8 @@
     );
     --color-content: #141413;
     --color-orange: #f96b06;
-    --color-blue: #0064e6;
-    --color-darkblue: color-mix(
-        in oklab,
-        var(--color-black) 20%,
-        var(--color-blue)
-    );
+    --color-blue: oklch(43.354% 0.23794 263.704);
+    --color-darkblue: oklch(from var(--color-blue) calc(l * 0.8) c h);
     --color-lightblue: #f0f6ff;
     --color-gold: #fab505;
 
@@ -46,6 +43,7 @@
     --spacing-s: clamp(1rem, 0.8696rem + 0.6522vw, 1.375rem);
     --spacing-m: clamp(1.5rem, 1.3043rem + 0.9783vw, 2.0625rem);
     --spacing-l: clamp(2rem, 1.7391rem + 1.3043vw, 2.75rem);
+    --spacing-xl: clamp(2.5rem, 2.1522rem + 1.7391vw, 3.5rem);
     --spacing-2xl: clamp(4rem, 3.4783rem + 2.6087vw, 5.5rem);
 
     --spacing-2xs-xs: clamp(0.5rem, 0.3043rem + 0.9783vw, 1.0625rem);
