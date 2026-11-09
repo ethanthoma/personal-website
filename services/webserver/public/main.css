@@ -117,6 +117,18 @@
     }
 }
 
+#editor-save-dot[data-state="saved"] {
+    background: var(--color-blue);
+}
+
+#editor-save-dot[data-state="saving"] {
+    background: var(--color-gold);
+}
+
+#editor-save-dot[data-state="unavailable"] {
+    background: var(--color-orange);
+}
+
 @container (width < 56rem) {
     .editor-canvas-stage {
         container-type: size;

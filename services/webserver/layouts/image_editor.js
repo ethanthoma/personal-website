@@ -70,6 +70,9 @@
     );
     const mobileMode = document.getElementById("editor-mobile-mode");
     const mobileLayer = document.getElementById("editor-mobile-layer");
+    const mobileSaveState = document.getElementById("editor-mobile-save-state");
+    const saveDot = document.getElementById("editor-save-dot");
+    const saveStateReadout = document.getElementById("editor-save-state");
     const selectGroup = document.getElementById("editor-select-group");
     const selectSummary = document.getElementById("editor-select-summary");
     const selectXInput = document.getElementById("editor-select-x");
@@ -101,6 +104,10 @@
         selectionRequestId: 0,
         selectionWorker: null,
         selectAspectLocked: false,
+        persistenceReady: false,
+        saveQueue: Promise.resolve(),
+        saveState: "unsaved",
+        saveTimer: null,
         tool: "select",
         ready: false,
     };
@@ -119,6 +126,12 @@
     const IMAGE_MIN_VISIBLE = 24;
     const IMAGE_HANDLE_SIZE_CSS = 10;
     const IMAGE_HANDLE_HIT_CSS = 20;
+    const SESSION_DATABASE_NAME = "ethanthoma-image-editor";
+    const SESSION_DATABASE_VERSION = 1;
+    const SESSION_KEY = "active-board";
+    const SESSION_STORE = "sessions";
+    const SESSION_VERSION = 1;
+    const SAVE_DEBOUNCE_MS = 700;
     const IMAGE_HANDLE_CURSORS = {
         nw: "nwse-resize",
         n: "ns-resize",
@@ -133,6 +146,8 @@
     let pickerHsv = null;
     let colorPlanePointerId = null;
     let colorHuePointerId = null;
+    let sessionDatabasePromise = null;
+    const bitmapBlobCache = new WeakMap();
 
     function setStatus(message) {
         status.textContent = message;
@@ -292,6 +307,354 @@
         };
     }
 
+    function setSaveState(nextState) {
+        state.saveState = nextState;
+        const desktopText = {
+            saved: "Saved locally",
+            saving: "Saving locally…",
+            unavailable: "Local save unavailable",
+            unsaved: "Not saved",
+        }[nextState];
+        const mobileText = {
+            saved: "Saved",
+            saving: "Saving",
+            unavailable: "No save",
+            unsaved: "Unsaved",
+        }[nextState];
+        saveStateReadout.textContent = desktopText;
+        mobileSaveState.textContent = mobileText;
+        saveDot.dataset.state = nextState;
+    }
+
+    function sessionDatabase() {
+        if (!("indexedDB" in window)) {
+            return Promise.reject(new Error("IndexedDB unavailable"));
+        }
+        if (sessionDatabasePromise) return sessionDatabasePromise;
+
+        sessionDatabasePromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open(
+                SESSION_DATABASE_NAME,
+                SESSION_DATABASE_VERSION,
+            );
+            request.onupgradeneeded = () => {
+                const database = request.result;
+                if (!database.objectStoreNames.contains(SESSION_STORE)) {
+                    database.createObjectStore(SESSION_STORE);
+                }
+            };
+            request.onsuccess = () => {
+                const database = request.result;
+                database.onversionchange = () => database.close();
+                resolve(database);
+            };
+            request.onerror = () => {
+                sessionDatabasePromise = null;
+                reject(
+                    request.error ??
+                        new Error("Could not open the local session database"),
+                );
+            };
+        });
+        return sessionDatabasePromise;
+    }
+
+    async function sessionStore(mode, action) {
+        const database = await sessionDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(SESSION_STORE, mode);
+            const request = action(transaction.objectStore(SESSION_STORE));
+            transaction.oncomplete = () => resolve(request?.result);
+            transaction.onerror = () =>
+                reject(
+                    transaction.error ??
+                        new Error("Could not access the local session"),
+                );
+            transaction.onabort = () =>
+                reject(
+                    transaction.error ??
+                        new Error("Local session access was aborted"),
+                );
+        });
+    }
+
+    function readSavedSession() {
+        return sessionStore("readonly", (store) => store.get(SESSION_KEY));
+    }
+
+    function writeSavedSession(snapshot) {
+        return sessionStore("readwrite", (store) =>
+            store.put(snapshot, SESSION_KEY),
+        );
+    }
+
+    function deleteSavedSession() {
+        return sessionStore("readwrite", (store) => store.delete(SESSION_KEY));
+    }
+
+    function surfaceBlob(surface) {
+        if (typeof surface.convertToBlob === "function") {
+            return surface.convertToBlob({ type: "image/png" });
+        }
+        return new Promise((resolve, reject) => {
+            surface.toBlob((blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error("PNG encoding failed"));
+            }, "image/png");
+        });
+    }
+
+    function layerBitmapBlob(layer) {
+        if (!layer.bitmap) return Promise.resolve(null);
+        if (bitmapBlobCache.has(layer)) return bitmapBlobCache.get(layer);
+
+        const surface = createCanvas(layer.bitmap.width, layer.bitmap.height);
+        const context = surface.getContext("2d");
+        if (!context) throw new Error("2D canvas unavailable");
+        context.drawImage(layer.bitmap, 0, 0);
+        const blob = surfaceBlob(surface).catch((error) => {
+            bitmapBlobCache.delete(layer);
+            throw error;
+        });
+        bitmapBlobCache.set(layer, blob);
+        return blob;
+    }
+
+    async function serializeLayer(layer) {
+        return {
+            id: layer.id,
+            kind: layer.kind,
+            name: layer.name,
+            bitmap: await layerBitmapBlob(layer),
+            x: layer.x,
+            y: layer.y,
+            width: layer.width,
+            height: layer.height,
+            flipX: layer.flipX,
+            flipY: layer.flipY,
+            contentWidth: layer.contentWidth,
+            contentHeight: layer.contentHeight,
+            ink: await surfaceBlob(layer.ink),
+            inkOps: layer.inkOps,
+            visible: layer.visible,
+        };
+    }
+
+    async function serializeBoard(board) {
+        const layers = [];
+        for (const layer of board.layers) {
+            layers.push(await serializeLayer(layer));
+        }
+        return {
+            version: SESSION_VERSION,
+            savedAt: Date.now(),
+            width: board.width,
+            height: board.height,
+            layers,
+            activeLayerId: board.activeLayerId,
+            tool: state.tool,
+            selectAspectLocked: state.selectAspectLocked,
+            nextLayerId: board.nextLayerId,
+            nextImageNumber: board.nextImageNumber,
+            nextInkNumber: board.nextInkNumber,
+            settings: {
+                inkColor: colorInput.value,
+                width: Number(widthInput.value),
+                tolerance: Number(toleranceInput.value),
+                contiguous: contiguousInput.checked,
+            },
+        };
+    }
+
+    async function restoreSavedLayer(board, stored) {
+        if (!stored || typeof stored !== "object") return null;
+        if (stored.kind !== "image" && stored.kind !== "ink") return null;
+
+        const contentWidth = Number.isInteger(stored.contentWidth)
+            ? stored.contentWidth
+            : board.width;
+        const contentHeight = Number.isInteger(stored.contentHeight)
+            ? stored.contentHeight
+            : board.height;
+        assertRasterSize(contentWidth, contentHeight);
+
+        let bitmap = null;
+        if (stored.kind === "image") {
+            if (!(stored.bitmap instanceof Blob)) return null;
+            bitmap = await createImageBitmap(stored.bitmap);
+        }
+
+        const ink = createInkSurface(contentWidth, contentHeight);
+        if (stored.ink instanceof Blob) {
+            const inkBitmap = await createImageBitmap(stored.ink);
+            try {
+                ink.context.drawImage(inkBitmap, 0, 0);
+            } finally {
+                inkBitmap.close();
+            }
+        }
+
+        const id =
+            Number.isInteger(stored.id) && stored.id > 0
+                ? stored.id
+                : board.nextLayerId++;
+        board.nextLayerId = Math.max(board.nextLayerId, id + 1);
+        const name =
+            typeof stored.name === "string" && stored.name.trim().length > 0
+                ? stored.name
+                : `${stored.kind === "image" ? "Image" : "Ink"} ${id}`;
+        return {
+            id,
+            kind: stored.kind,
+            name,
+            bitmap,
+            x: Number.isFinite(stored.x) ? stored.x : 0,
+            y: Number.isFinite(stored.y) ? stored.y : 0,
+            width: Number.isFinite(stored.width) ? stored.width : contentWidth,
+            height: Number.isFinite(stored.height)
+                ? stored.height
+                : contentHeight,
+            flipX: Boolean(stored.flipX),
+            flipY: Boolean(stored.flipY),
+            contentWidth,
+            contentHeight,
+            ink: ink.surface,
+            inkContext: ink.context,
+            inkOps: Number.isInteger(stored.inkOps) ? stored.inkOps : 0,
+            visible: stored.visible !== false,
+        };
+    }
+
+    function applySavedSettings(settings) {
+        if (!settings || typeof settings !== "object") return;
+        if (Number.isFinite(settings.width)) {
+            widthInput.value = String(
+                Math.min(24, Math.max(1, Math.round(settings.width))),
+            );
+            updateWidthLabel();
+        }
+        if (Number.isFinite(settings.tolerance)) {
+            toleranceInput.value = String(
+                Math.min(100, Math.max(0, Math.round(settings.tolerance))),
+            );
+            updateToleranceLabel();
+        }
+        if (typeof settings.contiguous === "boolean") {
+            contiguousInput.checked = settings.contiguous;
+        }
+        if (typeof settings.inkColor === "string") {
+            setInkColor(settings.inkColor);
+        }
+    }
+
+    async function restoreSavedSession() {
+        const snapshot = await readSavedSession();
+        if (!snapshot) return null;
+        if (snapshot.version !== SESSION_VERSION) {
+            await deleteSavedSession();
+            return null;
+        }
+
+        const width = Number(snapshot.width);
+        const height = Number(snapshot.height);
+        assertRasterSize(width, height);
+        const board = createBoard(width, height);
+        const storedLayers = Array.isArray(snapshot.layers)
+            ? snapshot.layers
+            : [];
+        for (const stored of storedLayers) {
+            try {
+                const layer = await restoreSavedLayer(board, stored);
+                if (layer) board.layers.push(layer);
+            } catch {}
+        }
+        if (board.layers.length === 0) {
+            await deleteSavedSession();
+            return null;
+        }
+
+        board.activeLayerId =
+            Number.isInteger(snapshot.activeLayerId) &&
+            board.layers.some((layer) => layer.id === snapshot.activeLayerId)
+                ? snapshot.activeLayerId
+                : null;
+        board.nextLayerId = Math.max(
+            board.nextLayerId,
+            Number.isInteger(snapshot.nextLayerId) ? snapshot.nextLayerId : 1,
+        );
+        board.nextImageNumber = Math.max(
+            1,
+            Number.isInteger(snapshot.nextImageNumber)
+                ? snapshot.nextImageNumber
+                : 1,
+        );
+        board.nextInkNumber = Math.max(
+            1,
+            Number.isInteger(snapshot.nextInkNumber)
+                ? snapshot.nextInkNumber
+                : 1,
+        );
+        state.tool = ["select", "pencil", "line", "wand"].includes(
+            snapshot.tool,
+        )
+            ? snapshot.tool
+            : "select";
+        state.selectAspectLocked = Boolean(snapshot.selectAspectLocked);
+        applySavedSettings(snapshot.settings);
+        return board;
+    }
+
+    async function saveCurrentSession() {
+        const board = activeBoard();
+        if (!board) return;
+        try {
+            if (board.layers.length === 0) {
+                await deleteSavedSession();
+                setSaveState("unsaved");
+                return;
+            }
+            const snapshot = await serializeBoard(board);
+            await writeSavedSession(snapshot);
+            setSaveState("saved");
+        } catch {
+            setSaveState("unavailable");
+        }
+    }
+
+    function queueSave() {
+        if (!state.persistenceReady || !state.ready) return;
+        setSaveState("saving");
+        state.saveQueue = state.saveQueue.then(
+            saveCurrentSession,
+            saveCurrentSession,
+        );
+    }
+
+    function scheduleSave() {
+        if (!state.persistenceReady || !state.ready) return;
+        if (state.draftStroke || state.imageInteraction) return;
+        if (
+            activeBoard()?.layers.length === 0 &&
+            state.saveState === "unsaved"
+        ) {
+            return;
+        }
+        if (state.saveTimer !== null) clearTimeout(state.saveTimer);
+        state.saveTimer = window.setTimeout(() => {
+            state.saveTimer = null;
+            queueSave();
+        }, SAVE_DEBOUNCE_MS);
+    }
+
+    function flushSave() {
+        if (!state.persistenceReady || !state.ready) return;
+        if (state.saveTimer !== null) {
+            clearTimeout(state.saveTimer);
+            state.saveTimer = null;
+        }
+        queueSave();
+    }
+
     function syncToolContext() {
         const usesSelect = state.tool === "select";
         const usesInk = state.tool === "pencil" || state.tool === "line";
@@ -400,6 +763,7 @@
                 String(button.dataset.editorTool === state.tool),
             );
         }
+        scheduleSave();
     }
 
     function updateCursorReadout(event) {
@@ -599,6 +963,7 @@
         updateColorSwatch();
         updateColorPresets();
         drawColorPicker();
+        scheduleSave();
     }
 
     function setColorPickerOpen(open) {
@@ -2488,7 +2853,21 @@
 
     async function initializeEditor() {
         try {
-            state.board = blankBoard();
+            let restored = false;
+            try {
+                const savedBoard = await restoreSavedSession();
+                if (savedBoard) {
+                    state.board = savedBoard;
+                    restored = true;
+                }
+            } catch {
+                state.board = null;
+                try {
+                    await deleteSavedSession();
+                } catch {}
+            }
+            if (!state.board) state.board = blankBoard();
+
             const board = activeBoard();
             canvas.width = board.width;
             canvas.height = board.height;
@@ -2500,7 +2879,13 @@
             state.ready = true;
             updateControls();
             render();
-            setStatus(blankStatus(board));
+            setStatus(
+                restored
+                    ? "Restored saved work from this browser."
+                    : blankStatus(board),
+            );
+            setSaveState(restored ? "saved" : "unsaved");
+            state.persistenceReady = true;
         } catch {
             setStatus(
                 "This browser could not initialize a 2D canvas for the editor.",
@@ -2615,8 +3000,15 @@
             input.blur();
         });
     }
-    widthInput.addEventListener("input", updateWidthLabel);
-    toleranceInput.addEventListener("input", updateToleranceLabel);
+    widthInput.addEventListener("input", () => {
+        updateWidthLabel();
+        scheduleSave();
+    });
+    toleranceInput.addEventListener("input", () => {
+        updateToleranceLabel();
+        scheduleSave();
+    });
+    contiguousInput.addEventListener("change", scheduleSave);
     colorToggle.addEventListener("click", () => {
         setColorPickerOpen(colorPopover.hidden);
     });
@@ -2825,6 +3217,11 @@
             void duplicateLayer();
         }
     });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") flushSave();
+    });
+    window.addEventListener("pagehide", flushSave);
 
     updateWidthLabel();
     updateToleranceLabel();

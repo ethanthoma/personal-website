@@ -62,6 +62,7 @@ templ (p ImageEditor) View() {
 							<span id="editor-mobile-mode">Select</span>
 							<span aria-hidden="true">·</span>
 							<span id="editor-mobile-layer" class="truncate">No layer</span>
+							<span id="editor-mobile-save-state" class="ms-auto shrink-0 text-content/35">Unsaved</span>
 						</p>
 					</div>
 					<button id="editor-mobile-add" type="button" aria-label="Add images" title="Add images" class={ editorMobileBarButtonClass }>
@@ -282,7 +283,7 @@ templ (p ImageEditor) View() {
 									<span class="hidden items-center gap-2xs @min-[36rem]:flex">Layer <span id="editor-layer-readout" class="max-w-32 truncate text-base">—</span></span>
 									<span class="hidden items-center gap-2xs @min-[30rem]:flex">Cursor <span id="editor-cursor-readout" class="min-w-[6.75rem] tabular-nums text-base">---- / ----</span></span>
 									<span class="hidden items-center gap-2xs @min-[30rem]:flex">History <span id="editor-history-readout" class="tabular-nums text-base">00</span></span>
-									<span class="ms-auto flex items-center gap-2xs"><span class="h-1.5 w-1.5 bg-orange" aria-hidden="true"></span>Local session</span>
+									<span class="ms-auto flex items-center gap-2xs"><span id="editor-save-dot" class="h-1.5 w-1.5 bg-orange" aria-hidden="true"></span><span id="editor-save-state" aria-live="polite">Not saved</span></span>
 								</div>
 								<div class="order-1 min-w-0 @min-[56rem]:order-2 @max-[56rem]:flex @max-[56rem]:min-h-0 @max-[56rem]:flex-1 @max-[56rem]:flex-col">
 									<div id="editor-canvas-stage" class="editor-canvas-stage min-h-0">
@@ -301,10 +302,6 @@ templ (p ImageEditor) View() {
 													<p class="font-mono text-[0.625rem] uppercase tracking-[0.12em] leading-tight text-content/45">or draw on the blank canvas</p>
 												</div>
 											</div>
-											<span aria-hidden="true" class="pointer-events-none absolute left-2xs top-2xs h-3 w-3 border-s border-t border-orange/80"></span>
-											<span aria-hidden="true" class="pointer-events-none absolute right-2xs top-2xs h-3 w-3 border-e border-t border-orange/80"></span>
-											<span aria-hidden="true" class="pointer-events-none absolute bottom-2xs left-2xs h-3 w-3 border-b border-s border-orange/80"></span>
-											<span aria-hidden="true" class="pointer-events-none absolute bottom-2xs right-2xs h-3 w-3 border-b border-e border-orange/80"></span>
 										</div>
 									</div>
 									<div class="flex shrink-0 items-center gap-2xs border-t border-content/15 bg-content/[0.02] px-xs py-2xs @max-[56rem]:py-3xs">
