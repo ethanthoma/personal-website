@@ -10,7 +10,15 @@ import (
 	"time"
 )
 
-type Home struct{}
+type Home struct {
+	Downloads map[string]int64
+}
+
+var piPlugins = []struct{ name, description string }{
+	{"pi-goal", "Keep Pi working toward a goal within a turn or cost budget."},
+	{"pi-tools", "Search files, monitor commands, and control Chromium from Pi."},
+	{"pi-compact", "Compact conversation history in the background while Pi works."},
+}
 
 type listRow struct {
 	Href    string
@@ -71,6 +79,28 @@ templ (p Home) View(posts []internal.Post) {
 				</a>
 			</div>
 			<p class="font-sans text-s mt-xs text-content/60">Something to play: <a href="/tools/globle" class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue">Globle →</a></p>
+			<div class="flex flex-wrap justify-between items-baseline gap-xs mt-xl text-s">
+				<h2 class="font-medium tracking-wider uppercase text-content">Pi plugins</h2>
+				<span class="font-sans text-content/70">Monthly npm downloads</span>
+			</div>
+			<ul class="space-y-xs mt-xs">
+				for _, plugin := range piPlugins {
+					{{ name := "@ethanthoma/" + plugin.name }}
+					<li>
+						<div class="flex justify-between items-baseline gap-xs">
+							<a href={ "https://www.npmjs.com/package/" + name } class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue">{ plugin.name }</a>
+							<span class="tabular-nums">
+								if count, ok := p.Downloads[name]; ok {
+									{ fmt.Sprint(count) }
+								} else {
+									<span title="Downloads unavailable">—</span>
+								}
+							</span>
+						</div>
+						<p class="font-sans text-s text-content/90">{ plugin.description }</p>
+					</li>
+				}
+			</ul>
 			if len(posts) > 0 {
 				<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">Writing</h2>
 				<ol id="posts-list" class="flex flex-col mt-3xs">

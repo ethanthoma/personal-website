@@ -23,6 +23,7 @@ func main() {
 	mime.AddExtensionType(".js", "text/javascript")
 	mime.AddExtensionType(".css", "text/css")
 
+	go cache.RefreshDownloads()
 	cache.InitCache()
 
 	http.HandleFunc("GET /healthy", func(w http.ResponseWriter, r *http.Request) {
