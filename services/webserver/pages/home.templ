@@ -44,6 +44,16 @@ templ (p Home) View(posts []internal.Post) {
 	{{
 		sort.SliceStable(posts, func(i, j int) bool { return posts[i].Date.After(posts[j].Date) })
 
+		plugins := slices.Clone(piPlugins)
+		sort.SliceStable(plugins, func(i, j int) bool {
+			left, leftKnown := p.Downloads["@ethanthoma/"+plugins[i].name]
+			right, rightKnown := p.Downloads["@ethanthoma/"+plugins[j].name]
+			if leftKnown != rightKnown {
+				return leftKnown
+			}
+			return left > right
+		})
+
 		projects := slices.Clone(internal.Projects)
 		sort.SliceStable(projects, func(i, j int) bool { return projects[i].Date.After(projects[j].Date) })
 	}}
@@ -154,7 +164,7 @@ templ (p Home) View(posts []internal.Post) {
 				<span class="font-sans text-content/70">Downloads/Month</span>
 			</div>
 			<ul class="space-y-xs mt-xs">
-				for _, plugin := range piPlugins {
+				for _, plugin := range plugins {
 					{{ name := "@ethanthoma/" + plugin.name }}
 					<li>
 						<div class="flex items-center gap-xs">
