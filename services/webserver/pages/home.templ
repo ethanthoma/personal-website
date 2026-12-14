@@ -14,12 +14,6 @@ type Home struct {
 	Downloads map[string]int64
 }
 
-var piPlugins = []struct{ name, description string }{
-	{"pi-goal", "Keep Pi working toward a goal within a turn or cost budget."},
-	{"pi-tools", "Search files, monitor commands, and control Chromium from Pi."},
-	{"pi-compact", "Compact conversation history in the background while Pi works."},
-}
-
 func formatDownloads(count int64) string {
 	digits := fmt.Sprint(count)
 	for i := len(digits) - 3; i > 0; i -= 3 {
@@ -44,10 +38,10 @@ templ (p Home) View(posts []internal.Post) {
 	{{
 		sort.SliceStable(posts, func(i, j int) bool { return posts[i].Date.After(posts[j].Date) })
 
-		plugins := slices.Clone(piPlugins)
+		plugins := slices.Clone(internal.PiPlugins)
 		sort.SliceStable(plugins, func(i, j int) bool {
-			left, leftKnown := p.Downloads["@ethanthoma/"+plugins[i].name]
-			right, rightKnown := p.Downloads["@ethanthoma/"+plugins[j].name]
+			left, leftKnown := p.Downloads[plugins[i].Package()]
+			right, rightKnown := p.Downloads[plugins[j].Package()]
 			if leftKnown != rightKnown {
 				return leftKnown
 			}
@@ -165,10 +159,10 @@ templ (p Home) View(posts []internal.Post) {
 			</div>
 			<ul class="space-y-xs mt-xs">
 				for _, plugin := range plugins {
-					{{ name := "@ethanthoma/" + plugin.name }}
+					{{ name := plugin.Package() }}
 					<li>
 						<div class="flex items-center gap-xs">
-							<a href={ "https://www.npmjs.com/package/" + name } class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue">{ plugin.name }</a>
+							<a href={ "https://www.npmjs.com/package/" + name } class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue">{ plugin.Name }</a>
 							<span class="h-px flex-1 bg-content/15"></span>
 							<span class="tabular-nums text-content/60">
 								if count, ok := p.Downloads[name]; ok {
@@ -178,7 +172,7 @@ templ (p Home) View(posts []internal.Post) {
 								}
 							</span>
 						</div>
-						<p class="font-sans text-s text-content/70">{ plugin.description }</p>
+						<p class="font-sans text-s text-content/70">{ plugin.Description }</p>
 					</li>
 				}
 			</ul>

@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
+	"personal-website/internal"
 	"sync/atomic"
 	"time"
 )
@@ -24,40 +26,42 @@ func MonthlyDownloads() DownloadCounts {
 func RefreshDownloads() {
 	client := &http.Client{Timeout: 5 * time.Second}
 	for {
-		counts, err := fetchDownloads(client)
-		if err != nil {
-			log.Printf("npm: %v", err)
-			time.Sleep(5 * time.Minute)
-			continue
+		counts := make(DownloadCounts)
+		maps.Copy(counts, MonthlyDownloads())
+		delay := time.Hour
+		for _, plugin := range internal.PiPlugins {
+			name := plugin.Package()
+			count, err := fetchDownloads(client, name)
+			if err != nil {
+				log.Printf("npm: %s: %v", name, err)
+				delay = 5 * time.Minute
+				continue
+			}
+			counts[name] = count
 		}
 		downloads.Store(&counts)
-		time.Sleep(time.Hour)
+		time.Sleep(delay)
 	}
 }
 
-func fetchDownloads(client *http.Client) (DownloadCounts, error) {
-	resp, err := client.Get("https://registry.npmjs.org/-/v1/search?text=maintainer:ethanthoma&size=250")
+func fetchDownloads(client *http.Client, name string) (int64, error) {
+	resp, err := client.Get("https://api.npmjs.org/downloads/point/last-month/" + name)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("registry search: %s", resp.Status)
+		return 0, fmt.Errorf("downloads: %s", resp.Status)
 	}
 	var result struct {
-		Objects []struct {
-			Package   struct{ Name string }
-			Downloads struct{ Monthly *int64 }
-		}
+		Package   string
+		Downloads *int64
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&result); err != nil {
-		return nil, err
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&result); err != nil {
+		return 0, err
 	}
-	counts := make(DownloadCounts)
-	for _, item := range result.Objects {
-		if n := item.Downloads.Monthly; n != nil && *n >= 0 {
-			counts[item.Package.Name] = *n
-		}
+	if result.Package != name || result.Downloads == nil || *result.Downloads < 0 {
+		return 0, fmt.Errorf("invalid download response")
 	}
-	return counts, nil
+	return *result.Downloads, nil
 }
