@@ -22,3 +22,8 @@ func notFoundHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotFound)
 	pages.NotFound{Path: r.URL.Path}.View().Render(r.Context(), w)
 }
+
+func noofTermsHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", pageCacheControl)
+	pages.NoofTerms{}.View().Render(r.Context(), w)
+}

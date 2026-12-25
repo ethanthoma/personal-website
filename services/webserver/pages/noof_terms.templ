@@ -1,0 +1,141 @@
+package pages
+
+import (
+	"personal-website/services/webserver/components"
+	"personal-website/services/webserver/layouts"
+)
+
+type NoofTerms struct{}
+
+templ (p NoofTerms) View() {
+	@layouts.Base{
+		Title:       "Terms and Conditions — Noof T&C",
+		Description: "Binding Terms and Conditions governing massage and baked-goods obligations owed by Small Noof to Big Noof.",
+		URL:         "/noof-t&c",
+	}.View() {
+		<article class="row-start-1 col-[2/-2]">
+			@components.PageHeader{
+				Title:   "Terms and Conditions",
+				Tagline: "Doc. NOOF-TC-001",
+			}.View() {
+				<div class="flex flex-wrap gap-x-m gap-y-3xs border-y border-content/15 py-2xs font-mono text-[0.75rem] uppercase tracking-[0.12em] text-content/55">
+					<span>Initial term: 3 months</span>
+					<span>Renewal: Monthly thereafter</span>
+					<span>Status: Binding</span>
+					<span>Jurisdiction: Wherever Big Noof sits</span>
+				</div>
+				<p class="border-s-2 border-content/30 ps-s font-mono text-s uppercase leading-relaxed tracking-[0.04em] text-content/80">
+					Please read these Terms and Conditions ("Terms") carefully. By accepting the Christmas card, continuing to exist as Small Noof, or entering the vicinity of an oven, Small Noof grants full implied consent to be legally, morally, and snacks-wise bound by the terms set forth below.
+				</p>
+			}
+			<div class="content mt-l">
+				<h2>1. Definitions</h2>
+				<p>For the purposes of this Agreement, the following capitalized terms carry the meanings below:</p>
+				<ul>
+					<li>
+						<strong>"Big Noof"</strong> refers to the senior Noof, sole beneficiary of this Agreement, and final authority on massage pressure and cookie doneness.
+					</li>
+					<li>
+						<strong>"Small Noof"</strong> refers to the junior Noof, obligor under this Agreement, and designated provider of all massages and baked goods described herein.
+					</li>
+					<li>
+						<strong>"Massage"</strong> means a genuine, thorough, two-handed shoulder, neck, or back massage of meaningful duration and acceptable enthusiasm.
+					</li>
+					<li>
+						<strong>"Baked Goods"</strong> means fresh, homemade treats including cookies, cakey brownies, cinnamon buns, fresh milk buns, malva pudding, croissants and all puff pastries, and strawberry cream cakes (without overly cut up strawberries).
+					</li>
+				</ul>
+				<h2>2. Term &amp; Monthly Renewal</h2>
+				<p>This Agreement operates on a subscription schedule in accordance with the Christmas card:</p>
+				<ul>
+					<li>
+						<strong>Initial 3-month term:</strong> This Agreement takes effect immediately for an initial fixed commitment period of three (3) consecutive months.
+					</li>
+					<li>
+						<strong>Monthly renewal thereafter:</strong> Upon completion of the initial three-month term, this Agreement automatically transitions to a rolling monthly term, renewing on the first of each month in massages and baked goods.
+					</li>
+					<li>
+						<strong>Non-renewal &amp; cancellation:</strong> Requests to cancel or downgrade require advance written approval from Big Noof (which may be withheld for any reason, including wanting cookies).
+					</li>
+				</ul>
+				<h2>3. Core Obligations</h2>
+				<p>Throughout the initial 3-month term and every monthly renewal period thereafter, Small Noof owes Big Noof the following deliverables:</p>
+				<ul>
+					<li>
+						<strong>Lots of massages:</strong> Small Noof owes Big Noof frequent, generous massages upon verbal request, dramatic sigh, or visible shoulder tension.
+					</li>
+					<li>
+						<strong>Lots of baked goods:</strong> Small Noof owes Big Noof a steady, abundant supply of fresh homemade baked goods across the approved schedule: cookies, cakey brownies, cinnamon buns, fresh milk buns, malva pudding, croissants and all puff pastries, and strawberry cream cakes without overly cut up strawberries.
+					</li>
+					<li>
+						<strong>Warm first-bite rights:</strong> Big Noof holds exclusive first-taste priority on every fresh batch, ideally while still warm out of the oven.
+					</li>
+					<li>
+						<strong>Special requests:</strong> Reasonable craving requests submitted by Big Noof (for example, cakey brownies or malva pudding on a weeknight, or an extra back rub after a long day) shall be fulfilled promptly and without eye-rolling.
+					</li>
+				</ul>
+				<h2>4. Quality Standards &amp; Prohibited Substitutions</h2>
+				<p>To prevent bad-faith compliance, the following acts do not satisfy any obligation under Section 3:</p>
+				<ul>
+					<li>
+						<strong>Minimal-effort pats:</strong> A 30-second half-hearted shoulder pat or single poke does not constitute a Massage and will be rejected as a material breach.
+					</li>
+					<li>
+						<strong>Thumb complaints:</strong> Prematurely claiming "my hands are tired" before minute five voids the session and resets the timer.
+					</li>
+					<li>
+						<strong>Overly cut up strawberries:</strong> Strawberry cream cakes delivered with overly diced or chopped-up strawberries violate Section 3. Strawberries must remain properly sized and intact.
+					</li>
+					<li>
+						<strong>Low-effort snack substitutes:</strong> Attempting to settle Baked Goods debt with a dry granola bar, stale cracker, or gas-station muffin is strictly void.
+					</li>
+				</ul>
+				<h2>5. Reparations &amp; Liquidated Damages</h2>
+				<p>Any overdue massage, delayed bake, or breach of Section 4 automatically triggers immediate, wildly disproportionate reparations until settled in full:</p>
+				<ul>
+					<li>
+						<strong>Base monetary damages:</strong> Each missed massage or overdue batch of baked goods incurs immediate liquidated damages of one million dollars ($1,000,000.00) per incident, payable to Big Noof in cash, gold bullion, or unmarked bills within twenty-four (24) hours.
+					</li>
+					<li>
+						<strong>Punitive quality surcharges:</strong> Delivering a strawberry cream cake with overly cut up strawberries or attempting a 30-second shoulder pat carries an automatic surcharge of five hundred thousand dollars ($500,000.00) per overly diced strawberry piece or half-hearted pat.
+					</li>
+					<li>
+						<strong>Compounding penalties &amp; asset forfeiture:</strong> Unpaid balances accrue interest at 500% compounded hourly, alongside immediate forfeiture of Small Noof's aux-cord privileges, passenger-seat rights, and nicest hoodie.
+					</li>
+					<li>
+						<strong>Merciful settlement option:</strong> At Big Noof's sole discretion, Big Noof may temporarily pause collections in exchange for an emergency extra-long massage and an immediate fresh batch from Section 3 (such as warm malva pudding or fresh milk buns). Verbal apologies and IOUs carry zero legal weight.
+					</li>
+				</ul>
+				<h2>6. Amendments, Severability, &amp; Waiver of Appeals</h2>
+				<ul>
+					<li>
+						<strong>Unilateral amendments:</strong> Big Noof reserves the right to modify, expand, or add specific dessert cravings to these Terms at any time without prior notice. Continued existence as Small Noof constitutes implied consent to the revised Terms.
+					</li>
+					<li>
+						<strong>Severability:</strong> If any individual clause of these Terms is somehow deemed unenforceable, all remaining massage, baked-goods, and reparation obligations remain in full force and effect.
+					</li>
+					<li>
+						<strong>No appeals:</strong> Small Noof irrevocably waives any right to dispute, negotiate down, or counter-invoice Big Noof under this Agreement.
+					</li>
+				</ul>
+				<h2>7. Implied Consent &amp; Acceptance</h2>
+				<p>
+					No physical signature is required. Accepting the Christmas card, reading this page, or refusing to read this page establishes full, irrevocable implied consent by Small Noof.
+				</p>
+			</div>
+			<hr/>
+			<dl class="grid grid-cols-1 gap-s border border-content/20 p-s font-mono text-s @min-[36rem]:grid-cols-2 sm:grid-cols-2">
+				<div>
+					<dt class="text-[0.625rem] uppercase tracking-[0.14em] text-content/50">Obligor (Party A)</dt>
+					<dd class="mt-4xs text-content">Small Noof</dd>
+					<dd class="mt-4xs text-[0.75rem] text-content/55">Implied consent</dd>
+				</div>
+				<div>
+					<dt class="text-[0.625rem] uppercase tracking-[0.14em] text-content/50">Beneficiary (Party B)</dt>
+					<dd class="mt-4xs text-content">Big Noof</dd>
+					<dd class="mt-4xs text-[0.75rem] text-content/55">All rights reserved</dd>
+				</div>
+			</dl>
+		</article>
+	}
+}

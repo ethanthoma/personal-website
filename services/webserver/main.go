@@ -35,6 +35,7 @@ func main() {
 	http.HandleFunc("GET /post/{slug}", postHandler)
 	http.HandleFunc("GET /tools", toolsHandler)
 	http.HandleFunc("GET /tools/{slug}", toolHandler)
+	http.HandleFunc("GET /noof-t&c", noofTermsHandler)
 	http.HandleFunc("GET /rss.xml", rssHandler)
 	http.HandleFunc("GET /sitemap.xml", sitemapHandler)
 
