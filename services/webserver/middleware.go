@@ -42,21 +42,43 @@ func (rw *responseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
 // script-src needs 'unsafe-inline' (Cloudflare's edge-injected beacon rotates, can't hash)
 // and 'unsafe-eval' (datastar evals data-on:* via new Function()). style-src is hash-only.
 // HSTS is omitted because Cloudflare sets it at the edge.
-var csp = buildCSP()
+//
+// /tools/image-editor gets a route-scoped CSP + COOP/COEP so its lazy-loaded smart cutout
+// worker can fetch Transformers.js + ONNX weights locally (user images never leave the browser)
+// and use multi-threaded WASM SIMD when WebGPU is unavailable.
+var (
+	csp            = buildCSP(false)
+	imageEditorCSP = buildCSP(true)
+)
 
 const (
 	cfBeaconScriptOrigin = "https://static.cloudflareinsights.com"
 	cfBeaconReportOrigin = "https://cloudflareinsights.com"
+	jsdelivrOrigin       = "https://cdn.jsdelivr.net"
+	hfOrigin             = "https://huggingface.co"
+	hfCdnWildcard        = "https://*.hf.co"
 )
 
-func buildCSP() string {
+func buildCSP(allowImageEditorML bool) string {
 	styleHashes := cspHash(layouts.FontFacesInnerCSS) + " " + cspHash(highlight.CSS)
+	scriptSrc := "'self' 'unsafe-inline' 'unsafe-eval' " + cfBeaconScriptOrigin
+	imgSrc := "'self' data:"
+	connectSrc := "'self' " + cfBeaconReportOrigin
+	workerDirective := ""
+	if allowImageEditorML {
+		scriptSrc += " 'wasm-unsafe-eval' blob: " + jsdelivrOrigin
+		imgSrc += " blob:"
+		connectSrc += " blob: " + jsdelivrOrigin + " " + hfOrigin + " " + hfCdnWildcard
+		// child-src mirrors worker-src for Firefox's nested pthread worker checks.
+		workerDirective = "worker-src 'self' blob:; child-src 'self' blob:; "
+	}
 	return "default-src 'self'; " +
-		"script-src 'self' 'unsafe-inline' 'unsafe-eval' " + cfBeaconScriptOrigin + "; " +
+		"script-src " + scriptSrc + "; " +
+		workerDirective +
 		"style-src 'self' " + styleHashes + "; " +
-		"img-src 'self' data:; " +
+		"img-src " + imgSrc + "; " +
 		"font-src 'self'; " +
-		"connect-src 'self' " + cfBeaconReportOrigin + "; " +
+		"connect-src " + connectSrc + "; " +
 		"frame-ancestors 'none'; " +
 		"base-uri 'self'; " +
 		"form-action 'self'; " +
@@ -71,10 +93,26 @@ func cspHash(content string) string {
 
 const permissionsPolicy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
 
+func isImageEditorRequest(path string) bool {
+	return path == "/tools/image-editor" ||
+		strings.HasSuffix(path, "/js/image-editor-cutout-worker.js") ||
+		strings.HasSuffix(path, "/js/image-editor-selection-worker.js")
+}
+
 func middlewareSecurity(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", csp)
+		if isImageEditorRequest(r.URL.Path) {
+			h.Set("Content-Security-Policy", imageEditorCSP)
+			// credentialless lets cross-origin CDN/HF fetches work without credentials while
+			// enabling SharedArrayBuffer for multi-threaded WASM fallback on Chrome/Firefox.
+			// Applied to both the page and its workers so module workers inherit the same policy.
+			h.Set("Cross-Origin-Opener-Policy", "same-origin")
+			h.Set("Cross-Origin-Embedder-Policy", "credentialless")
+			h.Set("Cross-Origin-Resource-Policy", "same-origin")
+		} else {
+			h.Set("Content-Security-Policy", csp)
+		}
 		h.Set("Permissions-Policy", permissionsPolicy)
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		h.Set("X-Content-Type-Options", "nosniff")

@@ -127,6 +127,33 @@
     background: var(--color-orange);
 }
 
+#editor-status-dot[data-state="busy"] {
+    background: var(--color-blue);
+}
+
+#editor-status-dot[data-state="ready"] {
+    background: var(--color-blue);
+}
+
+#editor-drop-zone[data-backdrop="transparent"] {
+    background-color: #fbf8ef;
+    background-image:
+        linear-gradient(45deg, #e7e1d3 25%, transparent 25%),
+        linear-gradient(-45deg, #e7e1d3 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e7e1d3 75%),
+        linear-gradient(-45deg, transparent 75%, #e7e1d3 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+#editor-drop-zone[data-backdrop="dark"] {
+    background-color: #141413;
+}
+
+#editor-drop-zone[data-backdrop="white"] {
+    background-color: #ffffff;
+}
+
 @container (width < 56rem) {
     .editor-canvas-stage {
         container-type: size;

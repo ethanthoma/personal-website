@@ -12,7 +12,11 @@ const editorButtonBaseClass = "flex min-h-11 min-w-11 items-center justify-cente
 
 const editorButtonClass = editorButtonBaseClass + " @min-[56rem]:justify-start"
 
+const editorPrimaryButtonClass = "flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2xs bg-blue px-xs py-2xs font-mono text-s cursor-pointer text-base hover:bg-darkblue focus-visible:outline-2 disabled:bg-content/15 disabled:text-content/40 disabled:cursor-not-allowed @min-[56rem]:min-h-0 @min-[56rem]:min-w-0 @min-[56rem]:py-3xs"
+
 const editorToggleButtonClass = editorButtonClass + " aria-pressed:bg-blue aria-pressed:text-base aria-pressed:hover:bg-darkblue aria-pressed:hover:text-base"
+
+const editorCompactToggleClass = "flex min-h-10 min-w-9 shrink-0 items-center justify-center gap-3xs border border-content/20 px-2xs py-3xs font-mono text-[0.6875rem] uppercase tracking-[0.08em] cursor-pointer text-content hover:bg-lightblue hover:text-blue focus-visible:outline-2 disabled:opacity-35 disabled:cursor-not-allowed aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-base aria-pressed:hover:bg-darkblue @min-[56rem]:min-h-7"
 
 const editorIconButtonClass = editorButtonBaseClass + " @min-[56rem]:size-8 @min-[56rem]:gap-0 @min-[56rem]:px-0"
 
@@ -22,11 +26,17 @@ const editorToolButtonClass = editorToggleButtonClass
 
 const editorButtonLabelClass = "sr-only @min-[56rem]:not-sr-only"
 
+const editorCompactLabelClass = "whitespace-nowrap"
+
 const editorGroupLabelClass = "hidden w-[5.25rem] shrink-0 self-stretch items-start gap-2xs border-e border-content/15 pe-xs pt-2xs font-mono text-[0.5625rem] uppercase tracking-[0.18em] leading-none text-content/50 @min-[56rem]:flex"
 
 const editorControlGroupClass = "min-w-0 flex-wrap items-center gap-2xs border-t border-content/30 px-2xs py-2xs @min-[56rem]:first:border-t-0 @min-[56rem]:items-stretch @max-[56rem]:border-t-0"
 
-const editorContextGroupClass = "hidden min-w-0 flex-wrap items-center gap-2xs border-t border-content/30 px-2xs py-2xs data-[active=true]:flex @min-[56rem]:h-full @min-[56rem]:items-stretch @max-[56rem]:h-full @max-[56rem]:flex-nowrap @max-[56rem]:items-center @max-[56rem]:overflow-x-auto @max-[56rem]:border-t-0 @max-[56rem]:[scrollbar-width:none]"
+const editorContextGroupClass = "hidden min-w-0 flex-wrap items-center gap-2xs border-t border-content/30 px-2xs py-2xs data-[active=true]:flex @min-[56rem]:flex-nowrap @min-[56rem]:items-stretch @max-[56rem]:h-full @max-[56rem]:flex-nowrap @max-[56rem]:items-center @max-[56rem]:overflow-x-auto @max-[56rem]:border-t-0 @max-[56rem]:[scrollbar-width:none]"
+
+const editorControlRowsClass = "flex min-w-0 grow flex-col gap-3xs @max-[56rem]:w-max @max-[56rem]:shrink-0 @max-[56rem]:flex-row @max-[56rem]:items-center"
+
+const editorControlRowClass = "flex min-w-0 flex-wrap items-center gap-3xs @max-[56rem]:flex-nowrap"
 
 const editorControlButtonsClass = "flex min-w-0 grow basis-[min(18rem,100%)] flex-wrap items-center gap-3xs @max-[56rem]:w-max @max-[56rem]:shrink-0 @max-[56rem]:flex-nowrap @max-[56rem]:basis-auto"
 
@@ -34,22 +44,25 @@ const editorControlSideClass = "flex min-w-0 flex-wrap items-center gap-3xs @max
 
 const editorControlTrailingClass = "ms-auto flex min-w-0 flex-wrap items-center gap-3xs @max-[56rem]:flex-nowrap"
 
-const editorNumberInputClass = "h-7 w-20 border-0 border-b border-content/25 bg-transparent px-3xs text-right font-mono text-s tabular-nums text-content focus:border-blue focus:outline-none disabled:opacity-35"
+const editorNumberInputClass = "h-7 w-16 [appearance:textfield] border-0 border-b border-content/25 bg-transparent px-3xs text-right font-mono text-s tabular-nums text-content focus:border-blue focus:outline-none disabled:opacity-35 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 
 const editorLayerActionClass = "flex size-11 items-center justify-center p-2xs font-mono text-s cursor-pointer text-content/60 hover:bg-lightblue hover:text-blue focus-visible:outline-2 disabled:bg-transparent disabled:text-content disabled:opacity-30 disabled:cursor-not-allowed @min-[36rem]:size-10 @min-[56rem]:size-8"
+
+const editorDockTabClass = "flex min-h-9 items-center gap-2xs border-b-2 border-transparent px-2xs py-3xs font-mono text-[0.625rem] uppercase tracking-[0.15em] leading-none text-content/50 cursor-pointer hover:text-blue focus-visible:outline-2 aria-selected:border-blue aria-selected:text-content"
 
 const editorMobileBarButtonClass = "flex size-11 shrink-0 items-center justify-center font-mono text-s cursor-pointer text-content hover:bg-lightblue hover:text-blue focus-visible:outline-2 disabled:bg-transparent disabled:text-content disabled:opacity-35 disabled:cursor-not-allowed"
 
 templ (p ImageEditor) View() {
 	@layouts.Base{
 		Title:       "Ethan Thoma / Image Editor",
-		Description: "Start on a blank canvas, paste images directly onto it, select and move them, sketch or draw annotation lines, select regions with a magic wand, and fill them. Everything stays in your browser.",
+		Description: "Paste photos onto a layered canvas, snip out stickers locally with AI or straight-edge cuts, add sticker borders, adjust opacity and rotation, and copy transparent PNGs. Everything stays in your browser.",
 		URL:         "/tools/image-editor",
 	}.View() {
 		<article
 			id="image-editor-root"
 			class="row-start-1 col-[2/-2] @container"
 			data-worker-url={ static.Asset("js/image-editor-selection-worker.js") }
+			data-cutout-worker-url={ static.Asset("js/image-editor-cutout-worker.js") }
 		>
 			<div id="editor-mobile-shell" class="contents @max-[56rem]:fixed @max-[56rem]:inset-0 @max-[56rem]:z-50 @max-[56rem]:flex @max-[56rem]:h-dvh @max-[56rem]:flex-col @max-[56rem]:overflow-hidden @max-[56rem]:overscroll-none @max-[56rem]:bg-base">
 				<header id="editor-mobile-bar" class="hidden shrink-0 items-center gap-2xs border-b border-content/30 px-2xs pt-[env(safe-area-inset-top)] @max-[56rem]:flex">
@@ -68,7 +81,7 @@ templ (p ImageEditor) View() {
 					<button id="editor-mobile-add" type="button" aria-label="Add images" title="Add images" class={ editorMobileBarButtonClass }>
 						@editorIcon("image-plus")
 					</button>
-					<button id="editor-mobile-layers" type="button" aria-label="Open layers" title="Layers" aria-expanded="false" aria-controls="editor-layers" class={ editorMobileBarButtonClass + " relative" }>
+					<button id="editor-mobile-layers" type="button" aria-label="Open layers and stickers" title="Layers & stickers" aria-expanded="false" aria-controls="editor-layers" class={ editorMobileBarButtonClass + " relative" }>
 						@editorIcon("layers")
 						<span id="editor-mobile-layer-count" hidden class="absolute end-0.5 top-0.5 min-w-4 bg-blue px-0.5 text-center font-mono text-[0.5rem] leading-4 text-base">0</span>
 					</button>
@@ -86,15 +99,14 @@ templ (p ImageEditor) View() {
 						Tagline: "Local and private",
 					}.View() {
 						<p>
-							Start with a blank canvas, then paste or drop images directly onto it. Select and move pasted images,
-							sketch with the pencil or draw straight annotation lines, select regions with the magic wand, and fill them.
-							Everything stays in your browser.
+							Paste or drop photos onto the canvas, snip out stickers locally with AI click/box segmentation or straight-edge cuts,
+							add die-cut outlines, adjust opacity and rotation, and copy transparent PNGs. Everything runs in your browser.
 						</p>
 					}
 				</div>
 				<section class="mt-l @max-[56rem]:mt-0 @max-[56rem]:flex @max-[56rem]:min-h-0 @max-[56rem]:flex-1 @max-[56rem]:flex-col" aria-label="Image editor">
 					<div class="flex flex-col @min-[56rem]:block @max-[56rem]:min-h-0 @max-[56rem]:flex-1">
-						<div id="editor-toolbar" class="order-2 shrink-0 border-t border-content/30 bg-base @min-[56rem]:order-none @min-[56rem]:border-x-0 @min-[56rem]:border-t-0 @min-[56rem]:bg-transparent @max-[56rem]:pb-[env(safe-area-inset-bottom)]">
+						<div id="editor-toolbar" class="relative order-2 shrink-0 border-t border-content/30 bg-base @min-[56rem]:order-none @min-[56rem]:border-x-0 @min-[56rem]:border-t-0 @min-[56rem]:bg-transparent @max-[56rem]:pb-[env(safe-area-inset-bottom)]">
 							<div class="grid @min-[72rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
 								<div class={ editorControlGroupClass + " order-2 hidden @min-[56rem]:order-none @min-[56rem]:flex @min-[72rem]:border-e" } role="group" aria-label="Image actions">
 									@editorGroupLabel("01", "Image")
@@ -106,14 +118,20 @@ templ (p ImageEditor) View() {
 											</button>
 											<label class={ editorButtonClass + " focus-within:border-blue focus-within:text-blue focus-within:outline-2 focus-within:outline-blue" }>
 												@editorIcon("image-plus")
-												<span class={ editorButtonLabelClass }>Add images</span>
+												<span class={ editorButtonLabelClass }>Add</span>
 												<input id="editor-file" type="file" accept="image/*" multiple class="sr-only"/>
 											</label>
+											<button id="editor-backdrop" type="button" aria-label="Canvas background: white" title="Cycle canvas background (white / transparent / dark)" class={ editorIconButtonClass }>
+												@editorIcon("checker")
+											</button>
 										</div>
 										<div class={ editorControlTrailingClass }>
-											<button id="editor-copy" type="button" aria-label="Copy canvas" title="Copy canvas" disabled class={ editorButtonClass }>
+											<button id="editor-copy" type="button" aria-label="Copy canvas" title="Copy canvas (Ctrl/Cmd+C)" disabled class={ editorButtonClass }>
 												@editorIcon("copy")
-												<span id="editor-copy-label" class={ editorButtonLabelClass }>Copy canvas</span>
+												<span id="editor-copy-label" class={ editorButtonLabelClass }>Copy</span>
+											</button>
+											<button id="editor-download" type="button" aria-label="Download PNG" title="Download PNG" disabled class={ editorIconButtonClass }>
+												@editorIcon("download")
 											</button>
 										</div>
 									</div>
@@ -122,40 +140,81 @@ templ (p ImageEditor) View() {
 									@editorGroupLabel("02", "Tools")
 									<div class={ editorControlButtonsClass }>
 										<div class={ editorControlSideClass } role="group" aria-label="Editor tool">
-											<button id="editor-tool-select" type="button" data-editor-tool="select" aria-pressed="true" class={ editorToolButtonClass }>
+											<button id="editor-tool-select" type="button" data-editor-tool="select" aria-pressed="true" title="Select & arrange (V)" class={ editorToolButtonClass }>
 												@editorIcon("cursor")
 												<span class={ editorButtonLabelClass }>Select</span>
 											</button>
-											<button id="editor-tool-pencil" type="button" data-editor-tool="pencil" aria-pressed="false" class={ editorToolButtonClass }>
+											<button id="editor-tool-cutout" type="button" data-editor-tool="cutout" aria-pressed="false" title="Smart sticker cutout (K)" class={ editorToolButtonClass }>
+												@editorIcon("scissors")
+												<span class={ editorButtonLabelClass }>Cutout</span>
+											</button>
+											<button id="editor-tool-pencil" type="button" data-editor-tool="pencil" aria-pressed="false" title="Pencil (P)" class={ editorToolButtonClass }>
 												@editorIcon("pencil")
 												<span class={ editorButtonLabelClass }>Pencil</span>
 											</button>
-											<button id="editor-tool-line" type="button" data-editor-tool="line" aria-pressed="false" class={ editorToolButtonClass }>
+											<button id="editor-tool-line" type="button" data-editor-tool="line" aria-pressed="false" title="Straight line (L)" class={ editorToolButtonClass }>
 												@editorIcon("line")
 												<span class={ editorButtonLabelClass }>Line</span>
 											</button>
-											<button id="editor-tool-wand" type="button" data-editor-tool="wand" aria-pressed="false" class={ editorToolButtonClass }>
+											<button id="editor-tool-wand" type="button" data-editor-tool="wand" aria-pressed="false" title="Magic wand (W)" class={ editorToolButtonClass }>
 												@editorIcon("wand")
-												<span class={ editorButtonLabelClass }>Magic wand</span>
+												<span class={ editorButtonLabelClass }>Wand</span>
 											</button>
 										</div>
 										<div class={ editorControlTrailingClass }>
-											<button id="editor-undo" type="button" disabled class={ editorButtonClass }>
+											<button id="editor-undo" type="button" title="Undo (Ctrl/Cmd+Z)" disabled class={ editorButtonClass }>
 												@editorIcon("undo")
 												<span class={ editorButtonLabelClass }>Undo</span>
 											</button>
-											<button id="editor-clear" type="button" disabled class={ editorButtonClass }>
+											<button id="editor-clear" type="button" title="Clear ink on active layer" disabled class={ editorIconButtonClass }>
 												@editorIcon("eraser")
-												<span class={ editorButtonLabelClass }>Clear ink</span>
 											</button>
 										</div>
 									</div>
 								</div>
-								<div id="editor-context-row" class="order-1 min-w-0 border-b border-content/15 @min-[56rem]:order-none @min-[56rem]:h-[4.25rem] @min-[56rem]:border-b-0">
+								<div id="editor-context-row" class="order-1 min-w-0 border-b border-content/15 @min-[56rem]:order-none @min-[56rem]:col-span-full @min-[56rem]:border-b-0">
 									<div id="editor-select-group" data-active="true" class={ editorContextGroupClass } role="group" aria-label="Select controls">
 										@editorGroupLabel("03", "Select")
-										<div class={ editorControlButtonsClass }>
-											<div class={ editorControlSideClass + " @min-[56rem]:flex-nowrap" }>
+										<div class={ editorControlRowsClass }>
+											<div class={ editorControlRowClass }>
+												<div class={ editorControlSideClass }>
+													<button id="editor-select-cutout" type="button" disabled title="Open smart sticker cutout on this image (K)" class={ editorPrimaryButtonClass }>
+														@editorIcon("scissors")
+														<span class={ editorCompactLabelClass }>Cut out</span>
+													</button>
+													<button id="editor-select-style" type="button" aria-expanded="false" aria-controls="editor-style-popover" disabled title="Sticker border & shadow" class={ editorButtonClass + " aria-expanded:bg-lightblue aria-expanded:text-blue" }>
+														@editorIcon("sticker")
+														<span class={ editorCompactLabelClass }>Finish</span>
+													</button>
+													<button id="editor-select-save-sticker" type="button" disabled title="Save selected layer to local sticker tray" class={ editorButtonClass }>
+														@editorIcon("bookmark")
+														<span class={ editorButtonLabelClass }>Save</span>
+													</button>
+												</div>
+												<label class="flex items-center gap-2xs px-3xs py-3xs font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/60" title="Layer opacity">
+													<span>Opacity</span>
+													<input id="editor-select-opacity" type="range" min="0" max="100" value="100" step="1" disabled class="editor-range w-20"/>
+													<output id="editor-select-opacity-value" class="min-w-[2.5rem] text-right font-mono text-s tabular-nums text-content">100%</output>
+												</label>
+												<div class={ editorControlTrailingClass }>
+													<button id="editor-select-center" type="button" aria-label="Center image on canvas" title="Center on canvas" disabled class={ editorIconButtonClass }>
+														@editorIcon("center")
+													</button>
+													<button id="editor-select-fit" type="button" aria-label="Fit image to canvas" title="Fit to canvas" disabled class={ editorIconButtonClass }>
+														@editorIcon("fit")
+													</button>
+													<button id="editor-select-flip-horizontal" type="button" aria-label="Flip image horizontally" title="Flip horizontal" disabled class={ editorIconButtonClass }>
+														@editorIcon("flip-horizontal")
+													</button>
+													<button id="editor-select-flip-vertical" type="button" aria-label="Flip image vertically" title="Flip vertical" disabled class={ editorIconButtonClass }>
+														@editorIcon("flip-vertical")
+													</button>
+													<button id="editor-select-reset-aspect" type="button" aria-label="Restore source aspect ratio and rotation" title="Reset ratio & rotation" disabled class={ editorIconButtonClass }>
+														@editorIcon("aspect")
+													</button>
+												</div>
+											</div>
+											<div class={ editorControlRowClass + " @min-[56rem]:border-t @min-[56rem]:border-content/10 @min-[56rem]:pt-3xs" }>
 												<label class="flex items-center gap-3xs font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/55">
 													<span>X</span>
 													<input id="editor-select-x" type="number" step="1" disabled aria-label="Image X position" class={ editorNumberInputClass }/>
@@ -172,28 +231,97 @@ templ (p ImageEditor) View() {
 													<span>H</span>
 													<input id="editor-select-height" type="number" min="24" step="1" disabled aria-label="Image height" class={ editorNumberInputClass }/>
 												</label>
-												<button id="editor-select-aspect" type="button" aria-label="Lock aspect ratio" title="Lock aspect ratio" aria-pressed="false" disabled class={ editorIconToggleButtonClass }>
+												<label class="flex items-center gap-3xs font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/55" title="Rotation in degrees">
+													<span>Deg</span>
+													<input id="editor-select-rotation" type="number" min="-180" max="180" step="1" disabled aria-label="Rotation angle in degrees" class="h-7 w-14 [appearance:textfield] border-0 border-b border-content/25 bg-transparent px-3xs text-right font-mono text-s tabular-nums text-content focus:border-blue focus:outline-none disabled:opacity-35 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"/>
+												</label>
+												<button id="editor-select-aspect" type="button" aria-label="Unlock aspect ratio" title="Unlock aspect ratio" aria-pressed="true" disabled class={ editorIconToggleButtonClass }>
 													@editorIcon("link")
 												</button>
+												<p id="editor-select-summary" class="sr-only">Paste or draw on a layer.</p>
 											</div>
-											<div class={ editorControlSideClass + " @min-[56rem]:border-s @min-[56rem]:border-content/15 @min-[56rem]:ps-xs" }>
-												<button id="editor-select-center" type="button" aria-label="Center image on canvas" title="Center image on canvas" disabled class={ editorIconButtonClass }>
-													@editorIcon("center")
-												</button>
-												<button id="editor-select-fit" type="button" aria-label="Fit image to canvas" title="Fit image to canvas" disabled class={ editorIconButtonClass }>
-													@editorIcon("fit")
-												</button>
-												<button id="editor-select-flip-horizontal" type="button" aria-label="Flip image horizontally" title="Flip horizontal" disabled class={ editorIconButtonClass }>
-													@editorIcon("flip-horizontal")
-												</button>
-												<button id="editor-select-flip-vertical" type="button" aria-label="Flip image vertically" title="Flip vertical" disabled class={ editorIconButtonClass }>
-													@editorIcon("flip-vertical")
-												</button>
-												<button id="editor-select-reset-aspect" type="button" aria-label="Restore the image's source aspect ratio" title="Restore source ratio" disabled class={ editorIconButtonClass }>
-													@editorIcon("aspect")
-												</button>
+										</div>
+									</div>
+									<div id="editor-cutout-group" data-active="false" class={ editorContextGroupClass } role="group" aria-label="Smart cutout controls">
+										@editorGroupLabel("03", "Cutout")
+										<div class={ editorControlRowsClass }>
+											<div class={ editorControlRowClass }>
+												<div class={ editorControlSideClass } role="group" aria-label="Cutout mode">
+													<button id="editor-cutout-mode-sniper" type="button" data-cutout-mode="sniper" aria-pressed="true" title="AI sniper: click objects or drag a box" class={ editorCompactToggleClass }>
+														@editorIcon("target")
+														<span>Sniper</span>
+													</button>
+													<button id="editor-cutout-mode-polygon" type="button" data-cutout-mode="polygon" aria-pressed="false" title="Straight-edge polygon cutter (click corners, double-click or Enter to close)" class={ editorCompactToggleClass }>
+														@editorIcon("polygon")
+														<span>Straight</span>
+													</button>
+													<button id="editor-cutout-mode-rect" type="button" data-cutout-mode="rect" aria-pressed="false" title="Rectangle cut / crop" class={ editorCompactToggleClass }>
+														@editorIcon("rect")
+														<span>Rect</span>
+													</button>
+													<button id="editor-cutout-mode-brush" type="button" data-cutout-mode="brush" aria-pressed="false" title="Paint or erase mask edge manually" class={ editorCompactToggleClass }>
+														@editorIcon("brush")
+														<span>Brush</span>
+													</button>
+												</div>
+												<div class={ editorControlSideClass } role="group" aria-label="Include or exclude">
+													<button id="editor-cutout-polarity-add" type="button" data-cutout-polarity="add" aria-pressed="true" title="Add to cutout (left click)" class={ editorCompactToggleClass }>
+														<span>+ Add</span>
+													</button>
+													<button id="editor-cutout-polarity-sub" type="button" data-cutout-polarity="sub" aria-pressed="false" title="Remove from cutout (or right-click / Alt-click)" class={ editorCompactToggleClass }>
+														<span>− Cut</span>
+													</button>
+													<button id="editor-cutout-auto" type="button" title="Auto-detect main subject in this photo" disabled class={ editorCompactToggleClass }>
+														@editorIcon("spark")
+														<span>Auto</span>
+													</button>
+												</div>
+												<div class={ editorControlTrailingClass }>
+													<button id="editor-cutout-focus" type="button" aria-pressed="false" title="Zoom view onto this photo" class={ editorIconToggleButtonClass }>
+														@editorIcon("fit")
+													</button>
+													<button id="editor-cutout-reset" type="button" disabled title="Clear cutout pins & mask" class={ editorIconButtonClass }>
+														@editorIcon("deselect")
+													</button>
+												</div>
 											</div>
-											<p id="editor-select-summary" class="hidden min-w-0 grow font-mono text-[0.625rem] leading-tight text-content/45 @min-[72rem]:block">Paste or draw on a layer.</p>
+											<div class={ editorControlRowClass + " @min-[56rem]:border-t @min-[56rem]:border-content/10 @min-[56rem]:pt-3xs" }>
+												<div class={ editorControlSideClass } role="group" aria-label="Mask granularity">
+													<button type="button" data-cutout-scope="auto" aria-pressed="true" title="Best confidence mask" class={ editorCompactToggleClass }>Best</button>
+													<button type="button" data-cutout-scope="part" aria-pressed="false" title="Smallest part ([ / ] to cycle)" class={ editorCompactToggleClass }>Part</button>
+													<button type="button" data-cutout-scope="object" aria-pressed="false" title="Medium object ([ / ] to cycle)" class={ editorCompactToggleClass }>Obj</button>
+													<button type="button" data-cutout-scope="whole" aria-pressed="false" title="Whole group ([ / ] to cycle)" class={ editorCompactToggleClass }>Whole</button>
+												</div>
+												<div class={ editorControlSideClass }>
+													<button id="editor-cutout-refine-toggle" type="button" aria-expanded="false" aria-controls="editor-cutout-refine-popover" title="Edge feather, grow/shrink, invert, brush size" class={ editorCompactToggleClass + " aria-expanded:border-blue aria-expanded:text-blue" }>
+														@editorIcon("sliders")
+														<span>Refine</span>
+													</button>
+													<button id="editor-cutout-style-toggle" type="button" aria-expanded="false" aria-controls="editor-style-popover" title="Sticker outline & drop shadow" class={ editorCompactToggleClass + " aria-expanded:border-blue aria-expanded:text-blue" }>
+														@editorIcon("sticker")
+														<span>Finish</span>
+													</button>
+												</div>
+												<div class={ editorControlTrailingClass }>
+													<button id="editor-cutout-lift" type="button" disabled title="Lift as new sticker layer & keep photo ready for more (Enter)" class={ editorPrimaryButtonClass }>
+														@editorIcon("lift")
+														<span class={ editorCompactLabelClass }>Lift</span>
+													</button>
+													<button id="editor-cutout-keep" type="button" disabled title="Remove background in-place on this layer" class={ editorButtonClass }>
+														@editorIcon("check")
+														<span class={ editorCompactLabelClass }>Keep</span>
+													</button>
+													<button id="editor-cutout-erase" type="button" disabled title="Punch cutout out of this layer" class={ editorIconButtonClass }>
+														@editorIcon("eraser")
+													</button>
+													<button id="editor-cutout-copy" type="button" disabled title="Copy transparent sticker PNG to clipboard (Ctrl/Cmd+C)" class={ editorIconButtonClass }>
+														@editorIcon("copy")
+													</button>
+													<button id="editor-cutout-save" type="button" disabled title="Save cutout directly to local sticker tray" class={ editorIconButtonClass }>
+														@editorIcon("bookmark")
+													</button>
+												</div>
+											</div>
 										</div>
 									</div>
 									<div id="editor-ink-group" data-active="false" class={ editorContextGroupClass } role="group" aria-label="Ink controls">
@@ -206,7 +334,7 @@ templ (p ImageEditor) View() {
 														<span class={ editorButtonLabelClass }>Ink colour</span>
 													</button>
 													<input id="editor-color" type="hidden" value="#f96b06"/>
-													<div id="editor-color-popover" hidden class="absolute bottom-full left-0 z-20 mb-2xs w-72 max-w-[calc(100vw_-_2rem)] border border-content/30 bg-base p-xs font-mono text-s text-content @min-[56rem]:bottom-auto @min-[56rem]:top-full @min-[56rem]:mb-0 @min-[56rem]:mt-2xs @max-[56rem]:fixed @max-[56rem]:inset-x-2xs @max-[56rem]:bottom-[8.5rem] @max-[56rem]:z-50 @max-[56rem]:mb-0 @max-[56rem]:w-auto @max-[56rem]:max-w-none">
+													<div id="editor-color-popover" hidden class="absolute bottom-full left-0 z-30 mb-2xs w-72 max-w-[calc(100vw_-_2rem)] border border-content/30 bg-base p-xs font-mono text-s text-content shadow-xl @min-[56rem]:bottom-auto @min-[56rem]:top-full @min-[56rem]:mb-0 @min-[56rem]:mt-2xs @max-[56rem]:fixed @max-[56rem]:inset-x-2xs @max-[56rem]:bottom-[8.5rem] @max-[56rem]:z-50 @max-[56rem]:mb-0 @max-[56rem]:w-auto @max-[56rem]:max-w-none">
 														<div class="flex items-center justify-between gap-xs">
 															<span class="flex items-center gap-2xs">
 																@editorIcon("palette")
@@ -274,59 +402,166 @@ templ (p ImageEditor) View() {
 									</div>
 								</div>
 							</div>
+							<div id="editor-cutout-refine-popover" hidden class="absolute right-0 top-full z-30 mt-2xs w-80 max-w-[calc(100vw_-_2rem)] border border-content/30 bg-base p-xs font-mono text-s text-content shadow-xl @max-[56rem]:fixed @max-[56rem]:inset-x-2xs @max-[56rem]:bottom-[8.5rem] @max-[56rem]:top-auto @max-[56rem]:z-50 @max-[56rem]:mt-0 @max-[56rem]:w-auto @max-[56rem]:max-w-none">
+								<div class="flex items-center justify-between gap-xs border-b border-content/15 pb-2xs">
+									<span class="flex items-center gap-2xs text-[0.6875rem] uppercase tracking-[0.14em] text-content/70">
+										@editorIcon("sliders")
+										Mask refinement
+									</span>
+									<button id="editor-cutout-refine-done" type="button" class="flex items-center gap-3xs px-2xs py-3xs font-mono cursor-pointer text-content hover:bg-lightblue hover:text-blue focus-visible:outline-2">
+										@editorIcon("check")
+										Done
+									</button>
+								</div>
+								<div class="mt-xs flex flex-col gap-xs">
+									<label class="flex items-center justify-between gap-2xs text-[0.6875rem] uppercase tracking-[0.1em] text-content/65">
+										<span>Smooth edge</span>
+										<span class="flex items-center gap-2xs">
+											<input id="editor-cutout-feather" type="range" min="0" max="8" value="1" step="0.5" class="editor-range w-28"/>
+											<output id="editor-cutout-feather-value" class="w-12 text-right text-s tabular-nums text-content">1 px</output>
+										</span>
+									</label>
+									<label class="flex items-center justify-between gap-2xs text-[0.6875rem] uppercase tracking-[0.1em] text-content/65">
+										<span>Grow / shrink</span>
+										<span class="flex items-center gap-2xs">
+											<input id="editor-cutout-shift" type="range" min="-8" max="8" value="0" step="1" class="editor-range w-28"/>
+											<output id="editor-cutout-shift-value" class="w-12 text-right text-s tabular-nums text-content">0 px</output>
+										</span>
+									</label>
+									<label class="flex items-center justify-between gap-2xs text-[0.6875rem] uppercase tracking-[0.1em] text-content/65">
+										<span>Brush size</span>
+										<span class="flex items-center gap-2xs">
+											<input id="editor-cutout-brush-size" type="range" min="4" max="64" value="18" step="2" class="editor-range w-28"/>
+											<output id="editor-cutout-brush-size-value" class="w-12 text-right text-s tabular-nums text-content">18 px</output>
+										</span>
+									</label>
+									<label class="flex items-center justify-between gap-2xs text-[0.6875rem] uppercase tracking-[0.1em] text-content/65 cursor-pointer">
+										<span>Live hover preview</span>
+										<input id="editor-cutout-hover" type="checkbox" checked class="accent-blue cursor-pointer"/>
+									</label>
+									<div class="flex flex-wrap items-center gap-2xs border-t border-content/15 pt-2xs">
+										<button id="editor-cutout-invert" type="button" disabled class={ editorCompactToggleClass }>
+											Invert mask
+										</button>
+										<button id="editor-cutout-undo-point" type="button" disabled class={ editorCompactToggleClass }>
+											Undo pin
+										</button>
+										<button id="editor-cutout-clear-mask" type="button" disabled class={ editorCompactToggleClass }>
+											Reset
+										</button>
+									</div>
+								</div>
+							</div>
+							<div id="editor-style-popover" hidden class="absolute right-0 top-full z-30 mt-2xs w-80 max-w-[calc(100vw_-_2rem)] border border-content/30 bg-base p-xs font-mono text-s text-content shadow-xl @max-[56rem]:fixed @max-[56rem]:inset-x-2xs @max-[56rem]:bottom-[8.5rem] @max-[56rem]:top-auto @max-[56rem]:z-50 @max-[56rem]:mt-0 @max-[56rem]:w-auto @max-[56rem]:max-w-none">
+								<div class="flex items-center justify-between gap-xs border-b border-content/15 pb-2xs">
+									<span class="flex items-center gap-2xs text-[0.6875rem] uppercase tracking-[0.14em] text-content/70">
+										@editorIcon("sticker")
+										Sticker finish
+									</span>
+									<button id="editor-style-done" type="button" class="flex items-center gap-3xs px-2xs py-3xs font-mono cursor-pointer text-content hover:bg-lightblue hover:text-blue focus-visible:outline-2">
+										@editorIcon("check")
+										Done
+									</button>
+								</div>
+								<div class="mt-xs flex flex-col gap-xs">
+									<label class="flex items-center justify-between gap-2xs text-[0.6875rem] uppercase tracking-[0.1em] text-content/65">
+										<span>Outline</span>
+										<span class="flex items-center gap-2xs">
+											<input id="editor-style-outline-width" type="range" min="0" max="24" value="0" step="1" class="editor-range w-28"/>
+											<output id="editor-style-outline-width-value" class="w-12 text-right text-s tabular-nums text-content">0 px</output>
+										</span>
+									</label>
+									<div class="flex items-center gap-2xs" role="group" aria-label="Outline width presets">
+										<button type="button" data-style-outline-preset="0" class={ editorCompactToggleClass }>Off</button>
+										<button type="button" data-style-outline-preset="6" class={ editorCompactToggleClass }>Thin</button>
+										<button type="button" data-style-outline-preset="12" class={ editorCompactToggleClass }>Sticker</button>
+										<button type="button" data-style-outline-preset="20" class={ editorCompactToggleClass }>Thick</button>
+									</div>
+									<div class="flex items-center justify-between gap-2xs">
+										<span class="text-[0.6875rem] uppercase tracking-[0.1em] text-content/65">Border colour</span>
+										<div class="flex items-center gap-3xs" role="group" aria-label="Sticker outline colour">
+											<button type="button" data-style-outline-color="#ffffff" aria-label="White" title="White" aria-pressed="true" class="h-6 w-6 cursor-pointer border border-content/30 bg-white hover:border-blue aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-blue"></button>
+											<button type="button" data-style-outline-color="#141413" aria-label="Black" title="Black" aria-pressed="false" class="h-6 w-6 cursor-pointer border border-content/30 bg-content hover:border-blue aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-blue"></button>
+											<button type="button" data-style-outline-color="#f96b06" aria-label="Orange" title="Orange" aria-pressed="false" class="h-6 w-6 cursor-pointer border border-content/30 bg-orange hover:border-blue aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-blue"></button>
+											<button type="button" data-style-outline-color="#fab505" aria-label="Gold" title="Gold" aria-pressed="false" class="h-6 w-6 cursor-pointer border border-content/30 bg-gold hover:border-blue aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-blue"></button>
+											<button type="button" data-style-outline-color="#0064e6" aria-label="Blue" title="Blue" aria-pressed="false" class="h-6 w-6 cursor-pointer border border-content/30 bg-blue hover:border-blue aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-blue"></button>
+										</div>
+									</div>
+									<label class="flex items-center justify-between gap-2xs border-t border-content/15 pt-2xs text-[0.6875rem] uppercase tracking-[0.1em] text-content/65 cursor-pointer">
+										<span>Drop shadow</span>
+										<input id="editor-style-shadow" type="checkbox" class="accent-blue cursor-pointer"/>
+									</label>
+								</div>
+							</div>
 						</div>
 						<div id="editor-workspace" class="order-1 border-x border-b border-content/30 @min-[56rem]:order-none @max-[56rem]:flex @max-[56rem]:min-h-0 @max-[56rem]:flex-1 @max-[56rem]:flex-col @max-[56rem]:border-x-0">
 							<div class="grid @max-[56rem]:flex @max-[56rem]:min-h-0 @max-[56rem]:flex-1 @max-[56rem]:flex-col">
-								<div id="editor-statusbar" class="order-2 flex flex-wrap items-center gap-x-s gap-y-3xs bg-content px-xs py-3xs font-mono text-[0.625rem] uppercase tracking-[0.14em] text-base/55 @min-[56rem]:order-1 @max-[56rem]:hidden">
-									<span class="flex items-center gap-2xs">Mode <span id="editor-mode-readout" class="text-base">Select</span></span>
-									<span class="flex items-center gap-2xs">Frame <span id="editor-frame-readout" class="text-base">1280 × 720</span></span>
-									<span class="hidden items-center gap-2xs @min-[36rem]:flex">Layer <span id="editor-layer-readout" class="max-w-32 truncate text-base">—</span></span>
-									<span class="hidden items-center gap-2xs @min-[30rem]:flex">Cursor <span id="editor-cursor-readout" class="min-w-[6.75rem] tabular-nums text-base">---- / ----</span></span>
-									<span class="hidden items-center gap-2xs @min-[30rem]:flex">History <span id="editor-history-readout" class="tabular-nums text-base">00</span></span>
+								<div id="editor-statusbar" class="order-2 flex flex-nowrap items-center gap-x-xs overflow-x-auto bg-content px-xs py-3xs font-mono text-[0.625rem] uppercase tracking-[0.12em] whitespace-nowrap text-base/55 [scrollbar-width:none] @min-[56rem]:order-1 @max-[56rem]:hidden">
+									<span class="flex items-center gap-3xs">Mode <span id="editor-mode-readout" class="text-base">Select</span></span>
+									<span class="flex items-center gap-3xs"><span id="editor-frame-readout" class="text-base">1280 × 720</span></span>
+									<span class="hidden items-center gap-3xs @min-[36rem]:flex">Layer <span id="editor-layer-readout" class="max-w-28 truncate text-base">—</span></span>
+									<span class="hidden items-center gap-3xs @min-[56rem]:flex"><span id="editor-cursor-readout" class="min-w-[5.75rem] tabular-nums text-base">---- / ----</span></span>
+									<span class="hidden items-center gap-3xs @min-[48rem]:flex">Hist <span id="editor-history-readout" class="tabular-nums text-base">00</span></span>
+									<span class="flex items-center gap-4xs">
+										<button id="editor-zoom-out" type="button" aria-label="Zoom out" title="Zoom out" class="px-4xs text-base/75 hover:text-base cursor-pointer">−</button>
+										<button id="editor-zoom-reset" type="button" aria-label="Reset zoom" title="Reset view (0)" class="min-w-[2.5rem] text-center tabular-nums text-base hover:text-gold cursor-pointer">100%</button>
+										<button id="editor-zoom-in" type="button" aria-label="Zoom in" title="Zoom in" class="px-4xs text-base/75 hover:text-base cursor-pointer">+</button>
+									</span>
+									<span id="editor-engine-readout" hidden class="hidden items-center gap-3xs text-gold @min-[56rem]:flex"></span>
 									<span class="ms-auto flex items-center gap-2xs"><span id="editor-save-dot" class="h-1.5 w-1.5 bg-orange" aria-hidden="true"></span><span id="editor-save-state" aria-live="polite">Not saved</span></span>
 								</div>
 								<div class="order-1 min-w-0 @min-[56rem]:order-2 @max-[56rem]:flex @max-[56rem]:min-h-0 @max-[56rem]:flex-1 @max-[56rem]:flex-col">
 									<div id="editor-canvas-stage" class="editor-canvas-stage min-h-0">
 										<div id="editor-drop-zone" class="editor-canvas-fit relative aspect-video w-full overflow-hidden bg-white">
-											<canvas id="editor-canvas" width="1280" height="720" class="block h-full w-full touch-none cursor-crosshair select-none bg-white" aria-label="Canvas for image edits and annotation lines"></canvas>
+											<canvas id="editor-canvas" width="1280" height="720" class="block h-full w-full touch-none cursor-crosshair select-none" aria-label="Canvas for image edits, sticker cutouts, and annotation lines"></canvas>
 											<div id="editor-empty-state" class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-xs @min-[56rem]:hidden">
 												<div class="pointer-events-auto flex max-w-60 flex-col items-center gap-xs border border-content/30 bg-base/95 p-s text-center shadow-xl">
 													<span class="text-orange" aria-hidden="true">
 														@editorIcon("image-plus")
 													</span>
-													<p class="font-mono text-s leading-tight text-content">Start with an image</p>
+													<p class="font-mono text-s leading-tight text-content">Start with a photo</p>
 													<button id="editor-empty-add" type="button" class="flex min-h-11 items-center gap-2xs bg-blue px-s font-mono text-s text-base hover:bg-darkblue focus-visible:outline-2">
 														@editorIcon("image-plus")
 														Add images
 													</button>
-													<p class="font-mono text-[0.625rem] uppercase tracking-[0.12em] leading-tight text-content/45">or draw on the blank canvas</p>
+													<p class="font-mono text-[0.625rem] uppercase tracking-[0.12em] leading-tight text-content/45">paste, snip stickers, or draw</p>
 												</div>
 											</div>
 										</div>
 									</div>
+									<div id="editor-cutout-progress" hidden class="h-1 w-full overflow-hidden bg-content/10">
+										<div id="editor-cutout-progress-fill" class="h-full w-0 bg-blue transition-[width] duration-150"></div>
+									</div>
 									<div class="flex shrink-0 items-center gap-2xs border-t border-content/15 bg-content/[0.02] px-xs py-2xs @max-[56rem]:py-3xs">
-										<span class="h-1.5 w-1.5 shrink-0 bg-orange" aria-hidden="true"></span>
+										<span id="editor-status-dot" class="h-1.5 w-1.5 shrink-0 bg-orange" aria-hidden="true"></span>
 										<p id="editor-status" class="min-w-0 font-mono text-s leading-tight text-content/55 @max-[56rem]:truncate @max-[56rem]:whitespace-nowrap" role="status" aria-live="polite">Preparing a blank canvas…</p>
 									</div>
 								</div>
 								<button id="editor-layer-backdrop" type="button" aria-label="Close layers" hidden class="fixed inset-0 z-30 bg-content/25 backdrop-blur-[1px] @min-[56rem]:hidden"></button>
-								<section id="editor-layers" data-sheet-open="false" class="order-3 min-w-0 border-t border-content/30 bg-base @max-[56rem]:fixed @max-[56rem]:inset-x-0 @max-[56rem]:bottom-0 @max-[56rem]:z-40 @max-[56rem]:max-h-[65dvh] @max-[56rem]:translate-y-full @max-[56rem]:overflow-y-auto @max-[56rem]:shadow-2xl @max-[56rem]:transition-transform @max-[56rem]:duration-200 @max-[56rem]:ease-out @max-[56rem]:data-[sheet-open=true]:translate-y-0 @max-[56rem]:pb-[env(safe-area-inset-bottom)]" aria-labelledby="editor-layers-heading">
-									<div class="flex flex-wrap items-center gap-2xs border-b border-content/15 px-3xs py-2xs @min-[36rem]:px-xs">
-										<h2 id="editor-layers-heading" class="flex items-center gap-2xs font-mono text-[0.625rem] uppercase tracking-[0.15em] leading-none text-content/65">
-											@editorIcon("layers")
-											<span>Layers</span>
-										</h2>
-										<span id="editor-layer-count" class="font-mono text-[0.625rem] tabular-nums text-content/45">00</span>
-										<span class="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/35 @min-[56rem]:hidden">Top = front</span>
-										<span class="hidden font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/35 @min-[56rem]:inline">Front → back</span>
-										<button id="editor-layer-close" type="button" aria-label="Close layers" title="Close layers" class="ms-auto flex size-11 items-center justify-center text-content/55 hover:bg-lightblue hover:text-blue focus-visible:outline-2 @min-[56rem]:hidden">
+								<section id="editor-layers" data-sheet-open="false" data-dock-tab="layers" class="order-3 min-w-0 border-t border-content/30 bg-base @max-[56rem]:fixed @max-[56rem]:inset-x-0 @max-[56rem]:bottom-0 @max-[56rem]:z-40 @max-[56rem]:max-h-[65dvh] @max-[56rem]:translate-y-full @max-[56rem]:overflow-y-auto @max-[56rem]:shadow-2xl @max-[56rem]:transition-transform @max-[56rem]:duration-200 @max-[56rem]:ease-out @max-[56rem]:data-[sheet-open=true]:translate-y-0 @max-[56rem]:pb-[env(safe-area-inset-bottom)]" aria-labelledby="editor-tab-layers">
+									<div class="flex flex-wrap items-center gap-2xs border-b border-content/15 px-3xs py-3xs @min-[36rem]:px-xs">
+										<div class="flex items-center gap-2xs" role="tablist" aria-label="Layers and stickers">
+											<button id="editor-tab-layers" type="button" role="tab" aria-selected="true" aria-controls="editor-layers-pane" class={ editorDockTabClass }>
+												@editorIcon("layers")
+												<span>Layers</span>
+												<span id="editor-layer-count" class="tabular-nums text-content/45">00</span>
+											</button>
+											<button id="editor-tab-stickers" type="button" role="tab" aria-selected="false" aria-controls="editor-stickers-pane" class={ editorDockTabClass }>
+												@editorIcon("sticker")
+												<span>Stickers</span>
+												<span id="editor-sticker-count" class="tabular-nums text-content/45">00</span>
+											</button>
+										</div>
+										<span id="editor-dock-hint-layers" class="hidden font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/35 @min-[56rem]:inline">Front → back</span>
+										<span id="editor-dock-hint-stickers" hidden class="hidden font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/35 @min-[56rem]:inline">Click to stamp onto canvas</span>
+										<button id="editor-layer-close" type="button" aria-label="Close panel" title="Close" class="ms-auto flex size-11 items-center justify-center text-content/55 hover:bg-lightblue hover:text-blue focus-visible:outline-2 @min-[56rem]:hidden">
 											@editorIcon("close")
 										</button>
-										<div class="ms-auto flex w-full items-center justify-between gap-0 border-t border-content/15 pt-2xs @min-[36rem]:gap-3xs @min-[56rem]:w-auto @min-[56rem]:justify-start @min-[56rem]:border-t-0 @min-[56rem]:pt-0" role="group" aria-label="Layer actions">
+										<div id="editor-layer-actions" class="ms-auto flex w-full items-center justify-between gap-0 border-t border-content/15 pt-2xs @min-[36rem]:gap-3xs @min-[56rem]:w-auto @min-[56rem]:justify-start @min-[56rem]:border-t-0 @min-[56rem]:pt-0" role="group" aria-label="Layer actions">
 											<button id="editor-layer-new" type="button" aria-label="Add ink layer" title="Add ink layer" class={ editorLayerActionClass }>
 												@editorIcon("layer-plus")
 											</button>
-											<button id="editor-layer-forward" type="button" aria-label="Bring layer forward" title="Bring forward" disabled class={ editorLayerActionClass }>
+											<button id="editor-layer-forward" type="button" aria-label="Bring layer forward" title="Bring forward (])" disabled class={ editorLayerActionClass }>
 												<span class="inline-flex @max-[56rem]:hidden">
 													@editorIcon("arrow-left")
 												</span>
@@ -334,7 +569,7 @@ templ (p ImageEditor) View() {
 													@editorIcon("arrow-up")
 												</span>
 											</button>
-											<button id="editor-layer-backward" type="button" aria-label="Send layer backward" title="Send backward" disabled class={ editorLayerActionClass }>
+											<button id="editor-layer-backward" type="button" aria-label="Send layer backward" title="Send backward ([)" disabled class={ editorLayerActionClass }>
 												<span class="inline-flex @max-[56rem]:hidden">
 													@editorIcon("arrow-right")
 												</span>
@@ -342,10 +577,10 @@ templ (p ImageEditor) View() {
 													@editorIcon("arrow-down")
 												</span>
 											</button>
-											<button id="editor-layer-duplicate" type="button" aria-label="Duplicate layer" title="Duplicate layer" disabled class={ editorLayerActionClass }>
+											<button id="editor-layer-duplicate" type="button" aria-label="Duplicate layer" title="Duplicate layer (Ctrl/Cmd+D)" disabled class={ editorLayerActionClass }>
 												@editorIcon("copy")
 											</button>
-											<button id="editor-layer-delete" type="button" aria-label="Delete layer" title="Delete layer" disabled class={ editorLayerActionClass }>
+											<button id="editor-layer-delete" type="button" aria-label="Delete layer" title="Delete layer (Del)" disabled class={ editorLayerActionClass }>
 												@editorIcon("trash")
 											</button>
 										</div>
@@ -361,7 +596,7 @@ templ (p ImageEditor) View() {
 												</span>
 											</button>
 											<button type="button" data-layer-action="select" aria-pressed="false" class="flex min-w-0 grow items-center gap-2xs p-2xs text-left cursor-pointer hover:bg-lightblue focus-visible:outline-2">
-												<canvas data-layer-thumbnail width="56" height="36" class="h-9 w-14 shrink-0 border border-content/20 bg-white" aria-hidden="true"></canvas>
+												<canvas data-layer-thumbnail width="56" height="36" class="h-9 w-14 shrink-0 border border-content/20" aria-hidden="true"></canvas>
 												<span class="min-w-0">
 													<span data-layer-name class="block truncate font-mono text-s leading-tight text-content"></span>
 													<span data-layer-meta class="block truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/45"></span>
@@ -374,10 +609,42 @@ templ (p ImageEditor) View() {
 											<span class="text-content/35">
 												@editorIcon("layers")
 											</span>
-											<span>Paste an image or draw to start a stack.</span>
+											<span>Paste a photo or draw to start a stack.</span>
 										</li>
 									</template>
-									<ul id="editor-layer-list" class="flex flex-col gap-2xs overflow-y-auto px-xs py-2xs [scrollbar-color:var(--color-content)_transparent] [scrollbar-width:thin] @min-[56rem]:flex-row @min-[56rem]:overflow-x-auto @min-[56rem]:overflow-y-visible" aria-label="Layers, front to back"></ul>
+									<template id="editor-sticker-card-template">
+										<li class="flex h-16 w-full shrink-0 snap-start border border-content/20 bg-base hover:border-blue @min-[56rem]:w-56">
+											<button type="button" data-sticker-action="stamp" class="flex min-w-0 grow items-center gap-2xs p-2xs text-left cursor-pointer hover:bg-lightblue focus-visible:outline-2">
+												<canvas data-sticker-thumbnail width="48" height="48" class="h-11 w-11 shrink-0 border border-content/15" aria-hidden="true"></canvas>
+												<span class="min-w-0">
+													<span data-sticker-name class="block truncate font-mono text-s leading-tight text-content"></span>
+													<span data-sticker-meta class="block truncate font-mono text-[0.625rem] uppercase tracking-[0.12em] text-content/45"></span>
+												</span>
+											</button>
+											<div class="flex shrink-0 flex-col border-s border-content/15">
+												<button type="button" data-sticker-action="copy" aria-label="Copy sticker PNG" title="Copy transparent PNG" class="flex flex-1 min-w-9 items-center justify-center border-b border-content/15 text-content/55 cursor-pointer hover:bg-lightblue hover:text-blue focus-visible:outline-2">
+													@editorIcon("copy")
+												</button>
+												<button type="button" data-sticker-action="delete" aria-label="Delete saved sticker" title="Remove from tray" class="flex flex-1 min-w-9 items-center justify-center text-content/45 cursor-pointer hover:bg-lightblue hover:text-orange focus-visible:outline-2">
+													@editorIcon("trash")
+												</button>
+											</div>
+										</li>
+									</template>
+									<template id="editor-sticker-empty-template">
+										<li class="flex h-16 min-w-0 grow items-center justify-center gap-2xs border border-dashed border-content/20 px-s text-center font-mono text-s leading-tight text-content/45">
+											<span class="text-content/35">
+												@editorIcon("sticker")
+											</span>
+											<span>Snip an object with Cutout and save it here to stamp across photos.</span>
+										</li>
+									</template>
+									<div id="editor-layers-pane" role="tabpanel" aria-labelledby="editor-tab-layers">
+										<ul id="editor-layer-list" class="flex flex-col gap-2xs overflow-y-auto px-xs py-2xs [scrollbar-color:var(--color-content)_transparent] [scrollbar-width:thin] @min-[56rem]:flex-row @min-[56rem]:overflow-x-auto @min-[56rem]:overflow-y-visible" aria-label="Layers, front to back"></ul>
+									</div>
+									<div id="editor-stickers-pane" role="tabpanel" aria-labelledby="editor-tab-stickers" hidden>
+										<ul id="editor-sticker-list" class="flex flex-col gap-2xs overflow-y-auto px-xs py-2xs [scrollbar-color:var(--color-content)_transparent] [scrollbar-width:thin] @min-[56rem]:flex-row @min-[56rem]:overflow-x-auto @min-[56rem]:overflow-y-visible" aria-label="Saved local stickers"></ul>
+									</div>
 								</section>
 							</div>
 						</div>
@@ -416,9 +683,71 @@ templ editorIcon(name string) {
 				<rect x="8" y="8" width="12" height="12"></rect>
 				<path d="M16 8V4H4v12h4"></path>
 			</svg>
+		case "download":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M12 4v11M7 11l5 5 5-5"></path>
+				<path d="M4 20h16"></path>
+			</svg>
+		case "checker":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<rect x="4" y="4" width="16" height="16"></rect>
+				<rect x="4" y="4" width="5.3" height="5.3" fill="currentColor" stroke="none"></rect>
+				<rect x="14.7" y="4" width="5.3" height="5.3" fill="currentColor" stroke="none"></rect>
+				<rect x="9.3" y="9.3" width="5.4" height="5.4" fill="currentColor" stroke="none"></rect>
+				<rect x="4" y="14.7" width="5.3" height="5.3" fill="currentColor" stroke="none"></rect>
+				<rect x="14.7" y="14.7" width="5.3" height="5.3" fill="currentColor" stroke="none"></rect>
+			</svg>
 		case "cursor":
 			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
 				<path d="M5 3l14 9-6 1-3 6z"></path>
+			</svg>
+		case "scissors":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<circle cx="6.5" cy="6.5" r="2.5"></circle>
+				<circle cx="6.5" cy="17.5" r="2.5"></circle>
+				<path d="M20 4L8.5 15.5M14.5 14.5L20 20M8.5 8.5L12 12"></path>
+			</svg>
+		case "polygon":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M5 17L8 5l11 3-3 11z"></path>
+				<rect x="6.5" y="3.5" width="3" height="3" fill="currentColor" stroke="none"></rect>
+				<rect x="17.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none"></rect>
+				<rect x="14.5" y="17.5" width="3" height="3" fill="currentColor" stroke="none"></rect>
+				<rect x="3.5" y="15.5" width="3" height="3" fill="currentColor" stroke="none"></rect>
+			</svg>
+		case "rect":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<rect x="4" y="6" width="16" height="12" stroke-dasharray="3 2"></rect>
+			</svg>
+		case "brush":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M18 3l3 3-9 9-3-3 9-9z"></path>
+				<path d="M9 12c-2.5 0-4 1.5-4 4 0 1.5-1 2.5-2 3 2.5 1 6 0 7-2 .6-1.2.5-2.8-1-5z"></path>
+			</svg>
+		case "spark":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"></path>
+			</svg>
+		case "sliders":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M4 6h16M4 12h16M4 18h16"></path>
+				<rect x="7" y="4" width="3" height="4" fill="currentColor"></rect>
+				<rect x="14" y="10" width="3" height="4" fill="currentColor"></rect>
+				<rect x="9" y="16" width="3" height="4" fill="currentColor"></rect>
+			</svg>
+		case "sticker":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M4 4h16v10l-6 6H4V4z"></path>
+				<path d="M14 20v-6h6"></path>
+			</svg>
+		case "lift":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<rect x="4" y="11" width="11" height="9" stroke-dasharray="2 2"></rect>
+				<rect x="9" y="4" width="11" height="9"></rect>
+			</svg>
+		case "bookmark":
+			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+				<path d="M6 4h12v16l-6-4-6 4V4z"></path>
 			</svg>
 		case "pencil":
 			<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">

@@ -11,7 +11,7 @@ var toolCards = []pages.ToolCard{
 	{
 		Slug:     "image-editor",
 		Title:    "Image editor",
-		Blurb:    "Paste and arrange images, sketch, draw lines, and fill magic-wand selections.",
+		Blurb:    "Paste photos, snip out stickers locally with AI or straight-edge cuts, style and layer them, and copy transparent PNGs.",
 		Category: "Create",
 	},
 	{
