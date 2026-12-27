@@ -21,10 +21,6 @@
     const dockStickersTab = document.getElementById("editor-tab-stickers");
     const layersPane = document.getElementById("editor-layers-pane");
     const stickersPane = document.getElementById("editor-stickers-pane");
-    const dockHintLayers = document.getElementById("editor-dock-hint-layers");
-    const dockHintStickers = document.getElementById(
-        "editor-dock-hint-stickers",
-    );
     const layerActionsGroup = document.getElementById("editor-layer-actions");
     const layerPanel = document.getElementById("editor-layers");
     const layerBackdrop = document.getElementById("editor-layer-backdrop");
@@ -74,11 +70,7 @@
     const toleranceInput = document.getElementById("editor-tolerance");
     const toleranceValue = document.getElementById("editor-tolerance-value");
     const contiguousInput = document.getElementById("editor-contiguous");
-    const modeReadout = document.getElementById("editor-mode-readout");
     const frameReadout = document.getElementById("editor-frame-readout");
-    const layerReadout = document.getElementById("editor-layer-readout");
-    const cursorReadout = document.getElementById("editor-cursor-readout");
-    const historyReadout = document.getElementById("editor-history-readout");
     const zoomOutButton = document.getElementById("editor-zoom-out");
     const zoomResetButton = document.getElementById("editor-zoom-reset");
     const zoomInButton = document.getElementById("editor-zoom-in");
@@ -102,7 +94,6 @@
     const saveDot = document.getElementById("editor-save-dot");
     const saveStateReadout = document.getElementById("editor-save-state");
     const selectGroup = document.getElementById("editor-select-group");
-    const selectSummary = document.getElementById("editor-select-summary");
     const selectCutoutButton = document.getElementById("editor-select-cutout");
     const selectStyleButton = document.getElementById("editor-select-style");
     const selectSaveStickerButton = document.getElementById(
@@ -341,8 +332,6 @@
         dockStickersTab.setAttribute("aria-selected", String(!showingLayers));
         layersPane.hidden = !showingLayers;
         stickersPane.hidden = showingLayers;
-        dockHintLayers.hidden = !showingLayers;
-        dockHintStickers.hidden = showingLayers;
         layerActionsGroup.hidden = !showingLayers;
     }
 
@@ -557,20 +546,14 @@
 
     function setSaveState(nextState) {
         state.saveState = nextState;
-        const desktopText = {
-            saved: "Saved locally",
-            saving: "Saving locally…",
-            unavailable: "Local save unavailable",
-            unsaved: "Not saved",
-        }[nextState];
-        const mobileText = {
+        const text = {
             saved: "Saved",
-            saving: "Saving",
-            unavailable: "No save",
+            saving: "Saving…",
+            unavailable: "Unsaved",
             unsaved: "Unsaved",
         }[nextState];
-        saveStateReadout.textContent = desktopText;
-        mobileSaveState.textContent = mobileText;
+        saveStateReadout.textContent = text;
+        mobileSaveState.textContent = nextState === "unsaved" ? "" : text;
         saveDot.dataset.state = nextState;
     }
 
@@ -1192,11 +1175,6 @@
         copyButton.disabled = !state.ready;
         downloadButton.disabled = !state.ready;
         mobileCopyButton.disabled = !state.ready;
-        selectSummary.textContent = selectedImage
-            ? `${selectedImage.name} · ${Math.round(selectedImage.width)} × ${Math.round(selectedImage.height)} · drag to move`
-            : layer
-              ? `${layer.name} · full canvas · draw directly onto this layer`
-              : "Paste an image or draw to create a layer.";
         updateSelectGeometry(selectedImage, layer);
         updateCutoutControls();
         syncBackdropUI(board);
@@ -1206,11 +1184,9 @@
         const copyLabelText = cutoutReadyCopy
             ? "Copy sticker"
             : copyTarget
-              ? copyTarget.isSticker
-                  ? "Copy sticker"
-                  : "Copy layer"
-              : "Copy canvas";
-        copyLabel.textContent = copyLabelText;
+              ? "Copy layer"
+              : "Copy";
+        copyLabel.textContent = "Copy";
         copyButton.setAttribute("aria-label", copyLabelText);
         copyButton.title = `${copyLabelText} (Ctrl/Cmd+C)`;
         mobileCopyButton.setAttribute("aria-label", copyLabelText);
@@ -1218,8 +1194,8 @@
         downloadButton.title = cutoutReadyCopy
             ? "Download sticker PNG"
             : copyTarget
-              ? "Download layer PNG (transparent)"
-              : "Download canvas PNG";
+              ? "Download layer PNG"
+              : "Download PNG";
 
         fillButton.disabled = !hasSelection || !layer?.visible;
         clearSelectionButton.disabled = !hasSelection;
@@ -1234,19 +1210,12 @@
             board.layers.length === 0 && state.stickers.length === 0;
         mobileLayersButton.setAttribute(
             "aria-label",
-            `Open layers and stickers (${board.layers.length} layers, ${state.stickers.length} stickers)`,
+            `Layers (${board.layers.length}), Stickers (${state.stickers.length})`,
         );
-        modeReadout.textContent = state.tool.toUpperCase();
         mobileMode.textContent = toolLabel(state.tool);
         frameReadout.textContent = `${board.width} × ${board.height}`;
-        layerReadout.textContent = layer ? layer.name : "—";
-        layerReadout.title = layer ? layer.name : "No active layer";
-        mobileLayer.textContent = layer ? layer.name : "No layer";
-        mobileLayer.title = layer ? layer.name : "No active layer";
-        historyReadout.textContent = String(board.history.length).padStart(
-            2,
-            "0",
-        );
+        mobileLayer.textContent = layer ? layer.name : "—";
+        mobileLayer.title = layer ? layer.name : "";
         syncToolContext();
         renderLayerPanel(board);
         renderStickerPanel();
@@ -1267,16 +1236,6 @@
         }
         if (!stylePopover.hidden) syncStylePopoverInputs();
         scheduleSave();
-    }
-
-    function updateCursorReadout(event) {
-        const point = canvasPoint(event);
-        const text = `${String(point.x).padStart(4, "0")} / ${String(point.y).padStart(4, "0")}`;
-        cursorReadout.textContent = text;
-    }
-
-    function blankStatus(board) {
-        return `Blank ${board.width} × ${board.height}`;
     }
 
     function updateWidthLabel() {
@@ -1590,15 +1549,15 @@
             (blob) => blob instanceof Blob && blob.type.startsWith("image/"),
         );
         if (images.length === 0) {
-            setStatus("No images found. Use the Paste or Add images buttons.");
+            setStatus("No images found");
             return;
         }
 
         const loadId = ++state.loadId;
         setStatus(
             images.length === 1
-                ? "Decoding image…"
-                : `Decoding ${images.length} images…`,
+                ? "Loading image…"
+                : `Loading ${images.length} images…`,
         );
         await initialization;
         if (!state.ready) return;
@@ -1624,7 +1583,7 @@
         }
 
         if (loaded.length === 0) {
-            setStatus("Could not paste those images. They may be unsupported.");
+            setStatus("Unsupported image");
             return;
         }
 
@@ -1650,13 +1609,9 @@
         updateControls();
         render();
         if (placements.length === 1) {
-            setStatus(
-                "Pasted photo. Drag to arrange, or press K / click Cut out to snip stickers.",
-            );
+            setStatus(`Added ${pastedLayers[0].name}`);
         } else {
-            setStatus(
-                `Pasted ${placements.length} images. Drag to arrange, or click Cut out to extract stickers.`,
-            );
+            setStatus(`Added ${placements.length} images`);
         }
     }
 
@@ -1857,11 +1812,11 @@
         const point = pointerPosition(event);
         const current = activeLayer();
         if (current && !current.visible) {
-            setStatus("Show the active layer before drawing on it.");
+            setStatus("Layer is hidden");
             return;
         }
         if (current && !pointInsideLayer(current, point)) {
-            setStatus("Start the stroke inside the active image layer.");
+            setStatus("Outside active layer");
             return;
         }
 
@@ -1955,8 +1910,8 @@
         });
         setStatus(
             stroke.tool === "pencil"
-                ? `Pencil stroke added to ${layer.name}.`
-                : `Line added to ${layer.name}.`,
+                ? `Drew on ${layer.name}`
+                : `Line on ${layer.name}`,
         );
         updateControls();
         render();
@@ -2275,7 +2230,7 @@
             copyBtn.dataset.stickerId = sticker.id;
             deleteBtn.dataset.stickerId = sticker.id;
             name.textContent = sticker.name;
-            meta.textContent = `${sticker.width} × ${sticker.height} · stamp`;
+            meta.textContent = `${sticker.width} × ${sticker.height}`;
             drawStickerThumbnail(thumbnail, sticker.previewBitmap);
             fragment.append(card);
         }
@@ -2345,11 +2300,10 @@
                 (layer.opacity ?? 1) < 0.99
                     ? ` · ${Math.round(layer.opacity * 100)}%`
                     : "";
-            const kindTag = layer.isSticker ? "sticker" : "image";
             meta.textContent =
                 layer.kind === "image"
-                    ? `${Math.round(layer.width)} × ${Math.round(layer.height)} · ${kindTag}${opacityTag}`
-                    : `Ink · full canvas${opacityTag}`;
+                    ? `${Math.round(layer.width)} × ${Math.round(layer.height)}${opacityTag}`
+                    : `Ink${opacityTag}`;
             drawLayerThumbnail(thumbnail, layer);
             rows.append(row);
         }
@@ -2593,7 +2547,7 @@
             state.imageInteraction = null;
             updateControls();
             render();
-            setStatus("No layer selected; Copy uses the canvas.");
+            setStatus("Canvas");
             return;
         }
 
@@ -2609,9 +2563,7 @@
         };
         updateControls();
         render();
-        setStatus(
-            `${image.name} selected. Drag to move, handles to resize/rotate, or click Cut out.`,
-        );
+        setStatus(image.name);
     }
 
     function resizeImage(image, interaction, point, shiftKey) {
@@ -2792,10 +2744,10 @@
             });
             setStatus(
                 interaction.type === "move"
-                    ? `Moved ${interaction.image.name}.`
+                    ? `Moved ${interaction.image.name}`
                     : interaction.type === "rotate"
-                      ? `Rotated ${interaction.image.name} to ${Math.round(interaction.image.rotation)}°.`
-                      : `Resized ${interaction.image.name}.`,
+                      ? `Rotated ${Math.round(interaction.image.rotation)}°`
+                      : `Resized ${interaction.image.name}`,
             );
         }
         state.imageInteraction = null;
@@ -3018,9 +2970,7 @@
             board.selection = null;
             updateControls();
             render();
-            setStatus(
-                "No matching pixels found. Try raising the tolerance or turning off Contiguous.",
-            );
+            setStatus("No matching pixels");
             return;
         }
 
@@ -3045,9 +2995,7 @@
         createSelection(board, mask, bounds, message.count);
         updateControls();
         render();
-        setStatus(
-            `Selected ${message.count.toLocaleString()} pixels. Use Fill selection or click elsewhere with the wand.`,
-        );
+        setStatus(`${message.count.toLocaleString()} px selected`);
     }
 
     function selectAt(event) {
@@ -3079,7 +3027,7 @@
             (Math.max(0, Math.min(100, Number(toleranceInput.value))) * 255) /
                 100,
         );
-        setStatus("Selecting connected pixels…");
+        setStatus("Selecting…");
         try {
             worker.postMessage(
                 {
@@ -3121,16 +3069,12 @@
                 state.cutoutWorker = null;
                 setBusyIndicator(false);
                 setCutoutProgress(null);
-                setStatus(
-                    "Smart cutout worker failed to load. Straight, Rect, and Brush cuts still work locally.",
-                );
+                setStatus("AI cutout failed · manual tools ready");
             });
             state.cutoutWorker = worker;
             return worker;
         } catch {
-            setStatus(
-                "Module workers are unavailable in this browser. Use Straight, Rect, or Brush cuts.",
-            );
+            setStatus("AI cutout unavailable · manual tools ready");
             return null;
         }
     }
@@ -3218,11 +3162,9 @@
         setBusyIndicator(true);
         if (!state.cutoutEngineLabel) {
             setCutoutProgress(6);
-            setStatus(
-                "Preparing local smart cutout model (downloaded once, cached in browser)…",
-            );
+            setStatus("Loading model…");
         } else {
-            setStatus(`Analyzing ${layer.name} locally…`);
+            setStatus(`Analyzing ${layer.name}…`);
         }
 
         try {
@@ -3283,7 +3225,7 @@
     function runAutoSubjectCutout() {
         const layer = targetImage();
         if (!layer || !layer.visible) {
-            setStatus("Select a visible photo layer first.");
+            setStatus("Select a photo first");
             return;
         }
         const session = ensureCutoutSessionForLayer(layer, false);
@@ -3302,7 +3244,7 @@
         session.hoverMasks = null;
         session.hoverOverlay = null;
         setBusyIndicator(true);
-        setStatus("Finding main subject locally…");
+        setStatus("Finding subject…");
         worker.postMessage({
             type: "auto-subject",
             requestId,
@@ -3321,7 +3263,7 @@
                 ? ` (${Math.round(message.totalBytes / 1048576)} MB)`
                 : "";
             setStatus(
-                `Loading ${message.modelLabel || "smart cutout"}${mb} · ${message.percent}% · cached locally after first run`,
+                `Loading ${message.modelLabel || "model"}${mb} · ${message.percent}%`,
             );
             return;
         }
@@ -3365,8 +3307,8 @@
             updateControls();
             setStatus(
                 message.cached
-                    ? "Ready — hover & click an object, drag a box, or click Auto."
-                    : `Analyzed in ${(message.elapsedMs / 1000).toFixed(1)}s (${state.cutoutEngineLabel}). Click any object or drag a box to snip.`,
+                    ? "Ready"
+                    : `Ready · ${(message.elapsedMs / 1000).toFixed(1)}s`,
             );
             return;
         }
@@ -3420,12 +3362,10 @@
             render();
             if (session.maskPixelCount > 0) {
                 setStatus(
-                    `Snipped object (${session.maskBounds.width} × ${session.maskBounds.height}) in ${message.elapsedMs}ms. Press Enter to lift, or click +/- to refine.`,
+                    `${session.maskBounds.width} × ${session.maskBounds.height} · ${message.elapsedMs}ms`,
                 );
             } else {
-                setStatus(
-                    "Empty mask — click inside an object or try Part / Obj / Whole.",
-                );
+                setStatus("Empty mask");
             }
             return;
         }
@@ -3437,7 +3377,7 @@
             if (!layer) return;
             session.encoded = false;
             session.encoding = false;
-            setStatus("Switching local cutout engine to CPU fallback…");
+            setStatus("Switching to CPU…");
             encodeLayerForCutout(layer);
             return;
         }
@@ -3451,8 +3391,7 @@
             }
             if (!message.preview) {
                 setStatus(
-                    message.error ||
-                        "Smart cutout failed. Straight, Rect, and Brush cuts still work.",
+                    message.error || "Cutout failed · manual tools ready",
                 );
                 updateControls();
             }
@@ -3865,7 +3804,7 @@
         }
         updateControls();
         render();
-        setStatus("Undid last cutout step.");
+        setStatus("Undid cutout");
     }
 
     function resetCutoutMask(keepMessage = false) {
@@ -3889,7 +3828,7 @@
         session.undoStack = [];
         updateControls();
         render();
-        if (!keepMessage) setStatus("Cutout cleared. Click or trace to snip.");
+        if (!keepMessage) setStatus("Mask cleared");
     }
 
     function paintManualCircle(manual, width, height, cx, cy, radius, value) {
@@ -3983,11 +3922,7 @@
         rebuildCutoutMask(session);
         updateControls();
         render();
-        setStatus(
-            polarityValue > 0
-                ? "Straight-edge region added. Press Enter to lift sticker or keep refining."
-                : "Straight-edge region cut away from mask.",
-        );
+        setStatus(polarityValue > 0 ? "Added polygon" : "Cut polygon");
         return true;
     }
 
@@ -4030,7 +3965,7 @@
             }
         }
         if (!layer || layer.kind !== "image" || !layer.visible) {
-            setStatus("Paste or select a visible photo layer to cut out.");
+            setStatus("Add or select a photo");
             return;
         }
 
@@ -4074,8 +4009,8 @@
             render();
             setStatus(
                 session.polygonPoints.length < 3
-                    ? `Straight cut: corner ${session.polygonPoints.length} placed. Click more corners.`
-                    : "Straight cut: click first corner, double-click, or press Enter to close.",
+                    ? `Corner ${session.polygonPoints.length}`
+                    : `${session.polygonPoints.length} corners · Enter to close`,
             );
             return;
         }
@@ -4087,7 +4022,7 @@
                 ensureCutoutSessionForLayer(hitOther, true);
                 updateControls();
                 render();
-                setStatus(`Switched cutout target to ${hitOther.name}.`);
+                setStatus(hitOther.name);
             }
             return;
         }
@@ -4102,7 +4037,7 @@
                 requestCutoutDecode(false);
                 updateControls();
                 render();
-                setStatus("Removed pin.");
+                setStatus("Removed pin");
                 return;
             }
             capturePointer(canvas, event.pointerId);
@@ -4303,11 +4238,7 @@
                     gesture.value,
                 );
                 rebuildCutoutMask(session);
-                setStatus(
-                    gesture.value > 0
-                        ? "Rectangle added to cutout. Press Enter to lift."
-                        : "Rectangle subtracted from cutout.",
-                );
+                setStatus(gesture.value > 0 ? "Added rect" : "Cut rect");
             }
             updateControls();
             render();
@@ -4572,7 +4503,7 @@
         const session = state.cutout;
         const layer = session ? layerById(board, session.layerId) : null;
         if (!layer || !cutoutHasActiveMask()) {
-            setStatus("Snip an object first before lifting a sticker.");
+            setStatus("Make a mask first");
             return;
         }
         try {
@@ -4606,11 +4537,9 @@
             resetCutoutMask(true);
             updateControls();
             render();
-            setStatus(
-                `Lifted ${sticker.name} (${sticker.contentWidth} × ${sticker.contentHeight}). Click another object to keep snipping, or press V to arrange.`,
-            );
+            setStatus(`Lifted ${sticker.name}`);
         } catch {
-            setStatus("Could not lift sticker from this selection.");
+            setStatus("Could not lift sticker");
         }
     }
 
@@ -4644,7 +4573,7 @@
         const session = state.cutout;
         const layer = session ? layerById(board, session.layerId) : null;
         if (!layer || !cutoutHasActiveMask()) {
-            setStatus("Snip an object first.");
+            setStatus("Make a mask first");
             return;
         }
         try {
@@ -4688,11 +4617,9 @@
             resetView();
             updateControls();
             render();
-            setStatus(
-                `Removed background on ${layer.name} (${nextBitmap.width} × ${nextBitmap.height}). Drag to move or rotate.`,
-            );
+            setStatus("Removed background");
         } catch {
-            setStatus("Could not replace layer with cutout.");
+            setStatus("Could not crop layer");
         }
     }
 
@@ -4701,7 +4628,7 @@
         const session = state.cutout;
         const layer = session ? layerById(board, session.layerId) : null;
         if (!layer || !cutoutHasActiveMask()) {
-            setStatus("Snip a region first to erase it.");
+            setStatus("Make a mask first");
             return;
         }
         try {
@@ -4739,9 +4666,9 @@
             encodeLayerForCutout(layer);
             updateControls();
             render();
-            setStatus(`Erased selection from ${layer.name}.`);
+            setStatus(`Erased from ${layer.name}`);
         } catch {
-            setStatus("Could not erase the selected area.");
+            setStatus("Could not erase selection");
         }
     }
 
@@ -4760,7 +4687,7 @@
             await writeStickerRecord(record);
         } catch {
             previewBitmap.close();
-            setStatus("Could not save sticker to local browser storage.");
+            setStatus("Storage error");
             return null;
         }
         state.stickers.unshift({ ...record, previewBitmap });
@@ -4780,7 +4707,7 @@
             ? layerById(activeBoard(), session.layerId)
             : null;
         if (!layer || !cutoutHasActiveMask()) {
-            setStatus("Snip an object first to save it to your sticker tray.");
+            setStatus("Make a mask first");
             return;
         }
         try {
@@ -4793,19 +4720,17 @@
             );
             if (record) {
                 setDockTab("stickers");
-                setStatus(
-                    `Saved ${record.name} (${record.width} × ${record.height}) to your local sticker tray.`,
-                );
+                setStatus(`Saved ${record.name}`);
             }
         } catch {
-            setStatus("Could not save sticker.");
+            setStatus("Could not save sticker");
         }
     }
 
     async function saveActiveLayerToStickerTray() {
         const layer = targetImage();
         if (!layer || !layer.visible) {
-            setStatus("Select a visible image or sticker layer first.");
+            setStatus("Select a visible layer");
             return;
         }
         try {
@@ -4813,12 +4738,10 @@
             const record = await saveSurfaceToStickerTray(exported, layer.name);
             if (record) {
                 setDockTab("stickers");
-                setStatus(
-                    `Saved ${record.name} (${record.width} × ${record.height}) to your local sticker tray.`,
-                );
+                setStatus(`Saved ${record.name}`);
             }
         } catch {
-            setStatus("Could not save this layer to the sticker tray.");
+            setStatus("Could not save sticker");
         }
     }
 
@@ -4867,11 +4790,9 @@
             setLayerSheetOpen(false);
             updateControls();
             render();
-            setStatus(
-                `Stamped ${layer.name} onto the canvas. Drag to position or rotate.`,
-            );
+            setStatus(`Added ${layer.name}`);
         } catch {
-            setStatus("Could not stamp that saved sticker.");
+            setStatus("Could not add sticker");
         }
     }
 
@@ -4879,20 +4800,16 @@
         const sticker = state.stickers.find((item) => item.id === stickerId);
         if (!sticker) return;
         if (!navigator.clipboard?.write || !window.ClipboardItem) {
-            setStatus("Copying images is unavailable in this browser.");
+            setStatus("Clipboard copy unavailable");
             return;
         }
         try {
             await navigator.clipboard.write([
                 new ClipboardItem({ "image/png": sticker.blob }),
             ]);
-            setStatus(
-                `Copied ${sticker.name} (${sticker.width} × ${sticker.height}) as transparent PNG.`,
-            );
+            setStatus(`Copied ${sticker.name}`);
         } catch {
-            setStatus(
-                "Could not copy sticker. Check clipboard permissions and try again.",
-            );
+            setStatus("Copy blocked");
         }
     }
 
@@ -4906,7 +4823,7 @@
         } catch {}
         renderStickerPanel();
         updateControls();
-        setStatus(`Removed ${removed.name} from sticker tray.`);
+        setStatus(`Deleted ${removed.name}`);
     }
 
     function setTool(tool) {
@@ -4945,28 +4862,20 @@
         updateControls();
         render();
         if (tool === "select") {
-            setStatus(
-                "Select: drag to move, corners to scale, top knob to rotate, or click Cut out.",
-            );
+            setStatus("Select");
         } else if (tool === "cutout") {
             const layer = targetImage();
             if (!layer) {
-                setStatus(
-                    "Paste or add a photo first, then click objects or trace straight edges to snip stickers.",
-                );
+                setStatus("Add a photo first");
             } else if (state.cutout?.encoded) {
-                setStatus(
-                    "Cutout ready — click any object, drag a box, or switch to Straight / Rect / Brush.",
-                );
+                setStatus("Cutout");
             }
         } else if (tool === "pencil") {
-            setStatus("Pencil selected. Drag on the canvas to draw freehand.");
+            setStatus("Pencil");
         } else if (tool === "line") {
-            setStatus("Line selected. Drag on the canvas to draw.");
+            setStatus("Line");
         } else {
-            setStatus(
-                "Magic wand selected. Click a colour region to select it.",
-            );
+            setStatus("Magic wand");
         }
     }
 
@@ -5104,12 +5013,12 @@
     function fillSelection() {
         const board = activeBoard();
         if (!board.selection || board.selection.count === 0) {
-            setStatus("Use the magic wand to select an area first.");
+            setStatus("No selection");
             return;
         }
         const colour = selectedColour();
         if (!colour) {
-            setStatus("Choose a valid fill colour.");
+            setStatus("Invalid colour");
             return;
         }
         let layer = activeLayer();
@@ -5121,7 +5030,7 @@
             createdLayerId = layer.id;
         }
         if (!layer.visible) {
-            setStatus("Show the active layer before filling it.");
+            setStatus("Layer is hidden");
             return;
         }
 
@@ -5174,12 +5083,8 @@
         layer.inkOps += 1;
         updateControls();
         render();
-        const undoNote = undoable
-            ? ""
-            : " This fill was too large to undo; history was cleared.";
-        setStatus(
-            `Filled ${count.toLocaleString()} selected pixels on ${layer.name}.${undoNote}`,
-        );
+        const undoNote = undoable ? "" : " · history cleared";
+        setStatus(`Filled ${count.toLocaleString()} px${undoNote}`);
     }
 
     function clearSelection() {
@@ -5189,7 +5094,7 @@
         state.selectionRequestId += 1;
         updateControls();
         render();
-        setStatus("Selection cleared. Choose a tool or click with the wand.");
+        setStatus("Deselected");
     }
 
     function selectLayer(layerId) {
@@ -5212,13 +5117,7 @@
         }
         updateControls();
         render();
-        setStatus(
-            layer.visible
-                ? layer.kind === "image"
-                    ? `Selected ${layer.name}. Drag to arrange or click Cut out.`
-                    : `Selected ${layer.name}. Drawing tools paint onto this full-canvas layer.`
-                : `Selected ${layer.name}, which is hidden. Show it to edit or copy it.`,
-        );
+        setStatus(layer.visible ? layer.name : `${layer.name} (hidden)`);
     }
 
     function commitImageTransform(image, next, message) {
@@ -5279,9 +5178,7 @@
             height < IMAGE_MIN_SIZE
         ) {
             updateSelectGeometry(image, activeLayer());
-            setStatus(
-                "Enter a valid position, rotation, and size of at least 24 px.",
-            );
+            setStatus("Min size 24 px");
             return;
         }
         commitImageTransform(
@@ -5293,7 +5190,7 @@
                 height: Math.round(height),
                 rotation: normalizeRotation(rotation),
             },
-            `Updated ${image.name}'s transform.`,
+            `Updated ${image.name}`,
         );
     }
 
@@ -5317,7 +5214,7 @@
                     before,
                 });
                 updateControls();
-                setStatus(`Set ${layer.name} opacity to ${clamped}%.`);
+                setStatus(`Opacity ${clamped}%`);
             }
         }
     }
@@ -5381,10 +5278,10 @@
         scheduleSave();
         setStatus(
             board.backdrop === "transparent"
-                ? "Canvas background set to transparent (exports transparent PNG)."
+                ? "Transparent background"
                 : board.backdrop === "dark"
-                  ? "Canvas background set to dark."
-                  : "Canvas background set to white.",
+                  ? "Dark background"
+                  : "White background",
         );
     }
 
@@ -5393,9 +5290,7 @@
         state.selectAspectLocked = !state.selectAspectLocked;
         updateControls();
         setStatus(
-            state.selectAspectLocked
-                ? "Aspect ratio locked. Width and height now change together."
-                : "Aspect ratio unlocked.",
+            state.selectAspectLocked ? "Aspect locked" : "Aspect unlocked",
         );
     }
 
@@ -5415,7 +5310,7 @@
         });
         updateControls();
         render();
-        setStatus(`Flipped ${image.name} ${axis}ly.`);
+        setStatus(axis === "horizontal" ? "Flipped H" : "Flipped V");
     }
 
     function resetSelectedImageAspect() {
@@ -5434,7 +5329,7 @@
                 height,
                 rotation: 0,
             },
-            `Restored ${image.name}'s source ratio and reset rotation.`,
+            `Reset ${image.name}`,
         );
     }
 
@@ -5450,7 +5345,7 @@
                 width: image.width,
                 height: image.height,
             },
-            `Centred ${image.name} on the canvas.`,
+            `Centred ${image.name}`,
         );
     }
 
@@ -5475,7 +5370,7 @@
                 width,
                 height,
             },
-            `Fit ${image.name} to the canvas.`,
+            `Fit ${image.name}`,
         );
     }
 
@@ -5494,7 +5389,7 @@
         });
         updateControls();
         render();
-        setStatus(`${layer.visible ? "Showed" : "Hid"} ${layer.name}.`);
+        setStatus(`${layer.visible ? "Showed" : "Hid"} ${layer.name}`);
     }
 
     function addInkLayer() {
@@ -5509,7 +5404,7 @@
         });
         updateControls();
         render();
-        setStatus(`${layer.name} added above the current layer.`);
+        setStatus(`Added ${layer.name}`);
     }
 
     function moveLayer(direction) {
@@ -5531,8 +5426,8 @@
         render();
         setStatus(
             direction > 0
-                ? `Brought ${layer.name} forward.`
-                : `Sent ${layer.name} backward.`,
+                ? `Moved ${layer.name} up`
+                : `Moved ${layer.name} down`,
         );
     }
 
@@ -5598,7 +5493,7 @@
         });
         updateControls();
         render();
-        setStatus(`Duplicated ${source.name} as ${duplicate.name}.`);
+        setStatus(`Duplicated ${source.name}`);
     }
 
     function deleteActiveLayer() {
@@ -5617,7 +5512,7 @@
         state.imageInteraction = null;
         updateControls();
         render();
-        setStatus(`Deleted ${layer.name}.`);
+        setStatus(`Deleted ${layer.name}`);
     }
 
     function undo() {
@@ -5647,7 +5542,7 @@
                     board.activeLayerId = null;
                 }
             }
-            setStatus("Undid the last paint stroke or fill.");
+            setStatus("Undid stroke");
         } else if (entry.type === "clear-layer-ink") {
             const layer = layerById(board, entry.layerId);
             if (layer) {
@@ -5655,7 +5550,7 @@
                 layer.inkOps = entry.inkOpsBefore;
                 invalidateLayerCaches(layer);
             }
-            setStatus("Restored the cleared ink.");
+            setStatus("Restored ink");
         } else if (entry.type === "add-images") {
             const ids = new Set(entry.layers.map((layer) => layer.id));
             for (const layer of entry.layers) {
@@ -5670,7 +5565,7 @@
                 )
                     ? entry.previousActiveLayerId
                     : null;
-            setStatus("Undid the last added image or sticker.");
+            setStatus("Undid add");
         } else if (entry.type === "replace-layer-bitmap") {
             const layer = layerById(board, entry.layerId);
             if (layer) {
@@ -5699,37 +5594,37 @@
                     encodeLayerForCutout(layer);
                 }
             }
-            setStatus("Restored the layer before cutout.");
+            setStatus("Undid cutout");
         } else if (entry.type === "transform-image") {
             const image = layerById(board, entry.layerId);
             if (image) Object.assign(image, entry.before);
-            setStatus("Undid the image transform.");
+            setStatus("Undid transform");
         } else if (entry.type === "layer-opacity") {
             const layer = layerById(board, entry.layerId);
             if (layer) layer.opacity = entry.before;
-            setStatus("Restored the layer opacity.");
+            setStatus("Undid opacity");
         } else if (entry.type === "layer-style") {
             const layer = layerById(board, entry.layerId);
             if (layer) {
                 Object.assign(layer, entry.before);
                 invalidateLayerCaches(layer);
             }
-            setStatus("Restored the sticker finish.");
+            setStatus("Undid finish");
         } else if (entry.type === "flip-layer") {
             const layer = layerById(board, entry.layerId);
             if (layer) layer[entry.key] = entry.before;
-            setStatus("Undid the image flip.");
+            setStatus("Undid flip");
         } else if (entry.type === "layer-visibility") {
             const layer = layerById(board, entry.layerId);
             if (layer) layer.visible = entry.before;
-            setStatus("Restored the layer visibility.");
+            setStatus("Undid visibility");
         } else if (entry.type === "move-layer") {
             const layer = layerById(board, entry.layerId);
             if (layer) {
                 board.layers.splice(board.layers.indexOf(layer), 1);
                 board.layers.splice(entry.fromIndex, 0, layer);
             }
-            setStatus("Restored the layer order.");
+            setStatus("Undid reorder");
         } else if (entry.type === "duplicate-layer") {
             const index = board.layers.findIndex(
                 (layer) => layer.id === entry.layer.id,
@@ -5743,7 +5638,7 @@
                     : null;
             }
             if (entry.layer.bitmap) entry.layer.bitmap.close();
-            setStatus("Removed the duplicated layer.");
+            setStatus("Undid duplicate");
         } else if (entry.type === "delete-layer") {
             board.layers.splice(
                 Math.min(entry.index, board.layers.length),
@@ -5751,7 +5646,7 @@
                 entry.layer,
             );
             board.activeLayerId = entry.layer.id;
-            setStatus(`Restored ${entry.layer.name}.`);
+            setStatus(`Restored ${entry.layer.name}`);
         } else if (entry.type === "add-layer") {
             const index = board.layers.findIndex(
                 (layer) => layer.id === entry.layer.id,
@@ -5759,7 +5654,7 @@
             if (index >= 0) board.layers.splice(index, 1);
             if (board.activeLayerId === entry.layer.id)
                 board.activeLayerId = null;
-            setStatus("Removed the new layer.");
+            setStatus("Undid add layer");
         }
 
         board.selection = null;
@@ -5800,7 +5695,7 @@
         layer.inkOps = 0;
         updateControls();
         render();
-        setStatus(`Ink cleared from ${layer.name}.`);
+        setStatus("Cleared ink");
     }
 
     function imageFiles(list) {
@@ -5822,9 +5717,7 @@
 
     async function pasteFromClipboard() {
         if (!navigator.clipboard?.read) {
-            setStatus(
-                "Clipboard access is unavailable. Use Ctrl/Cmd+V instead.",
-            );
+            setStatus("Use Ctrl/Cmd+V to paste");
             return;
         }
         try {
@@ -5839,10 +5732,10 @@
             if (images.length > 0) {
                 await loadImages(images);
             } else {
-                setStatus("No images found on the clipboard.");
+                setStatus("Clipboard has no image");
             }
         } catch {
-            setStatus("Clipboard access was blocked. Use Ctrl/Cmd+V instead.");
+            setStatus("Clipboard blocked · use Ctrl/Cmd+V");
         }
     }
 
@@ -5940,11 +5833,11 @@
         const board = activeBoard();
         if (!board) return;
         if (!navigator.clipboard?.write || !window.ClipboardItem) {
-            setStatus("Copying images is unavailable in this browser.");
+            setStatus("Clipboard copy unavailable");
             return;
         }
 
-        setStatus("Preparing transparent PNG…");
+        setStatus("Copying…");
         try {
             // Build ClipboardItem with a Promise synchronously so Firefox & Safari
             // keep transient user activation while the PNG encodes asynchronously.
@@ -5959,22 +5852,20 @@
             ]);
             if (artifactMeta) {
                 setStatus(
-                    `Copied ${artifactMeta.kind} PNG · ${artifactMeta.width} × ${artifactMeta.height}.`,
+                    `Copied PNG · ${artifactMeta.width} × ${artifactMeta.height}`,
                 );
             } else {
-                setStatus("Copied transparent PNG.");
+                setStatus("Copied PNG");
             }
         } catch {
-            setStatus(
-                "Could not copy. Check clipboard permissions or use Download PNG.",
-            );
+            setStatus("Copy blocked · use Download");
         }
     }
 
     async function downloadImage() {
         const board = activeBoard();
         if (!board) return;
-        setStatus("Preparing PNG download…");
+        setStatus("Exporting…");
         try {
             const artifact = await buildExportArtifact();
             if (!artifact) return;
@@ -5987,10 +5878,10 @@
             link.remove();
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
             setStatus(
-                `Downloaded ${artifact.filename} · ${artifact.width} × ${artifact.height}.`,
+                `Saved ${artifact.filename} · ${artifact.width} × ${artifact.height}`,
             );
         } catch {
-            setStatus("Could not download PNG.");
+            setStatus("Download failed");
         }
     }
 
@@ -6023,17 +5914,11 @@
             await loadSavedStickers();
             updateControls();
             render();
-            setStatus(
-                restored
-                    ? "Restored saved work from this browser."
-                    : `${blankStatus(board)} · Paste a photo (Ctrl/Cmd+V) and press K to snip stickers.`,
-            );
+            setStatus(restored ? "Restored" : "Ready");
             setSaveState(restored ? "saved" : "unsaved");
             state.persistenceReady = true;
         } catch {
-            setStatus(
-                "This browser could not initialize a 2D canvas for the editor.",
-            );
+            setStatus("Canvas unavailable");
         }
     }
 
@@ -6085,7 +5970,6 @@
     });
     canvas.addEventListener("pointerdown", (event) => {
         state.pastePoint = canvasPoint(event);
-        updateCursorReadout(event);
         if (event.button === 1 || (state.spacePressed && event.button === 0)) {
             event.preventDefault();
             capturePointer(canvas, event.pointerId);
@@ -6114,7 +5998,6 @@
     });
     canvas.addEventListener("pointermove", (event) => {
         state.pastePoint = canvasPoint(event);
-        updateCursorReadout(event);
         if (state.panInteraction) {
             event.preventDefault();
             const raw = rawCanvasPosition(event);
@@ -6142,7 +6025,6 @@
     });
     canvas.addEventListener("pointerleave", () => {
         state.pastePoint = null;
-        cursorReadout.textContent = "---- / ----";
         if (state.cutout) {
             let changed = false;
             if (state.cutout.hoverOverlay) {
@@ -6292,14 +6174,13 @@
             }
             updateControls();
             render();
-            const hints = {
-                sniper: "Sniper mode: left-click to include, right-click/Alt to exclude, drag to box.",
-                polygon:
-                    "Straight-edge mode: click corners around your cutout, then click start or press Enter.",
-                rect: "Rectangle mode: drag a box to add or subtract a crisp rectangular cutout.",
-                brush: "Brush mode: drag to paint or erase mask edges manually.",
+            const labels = {
+                sniper: "Sniper",
+                polygon: "Straight",
+                rect: "Rectangle",
+                brush: "Brush",
             };
-            setStatus(hints[nextMode] || "Cutout mode updated.");
+            setStatus(labels[nextMode] || "Cutout");
         });
     }
     for (const button of cutoutPolarityButtons) {
@@ -6358,7 +6239,7 @@
         rebuildCutoutMask(session);
         updateControls();
         render();
-        setStatus("Inverted cutout mask.");
+        setStatus("Inverted mask");
     });
     cutoutFeatherInput.addEventListener("input", () => {
         state.cutoutPrefs.feather = Number(cutoutFeatherInput.value);
@@ -6582,7 +6463,7 @@
     dropZone.addEventListener("dragover", (event) => {
         event.preventDefault();
         dropZone.style.borderColor = "#0064e6";
-        setStatus("Drop the images to paste them onto the canvas.");
+        setStatus("Drop to add");
     });
     dropZone.addEventListener("dragleave", () => {
         dropZone.style.borderColor = "";
@@ -6595,7 +6476,7 @@
         if (images.length > 0) {
             void loadImages(images);
         } else {
-            setStatus("Drop image files to paste them.");
+            setStatus("Drop image files");
         }
     });
 
@@ -6657,7 +6538,7 @@
                     state.cutout.polygonCursor = null;
                     updateControls();
                     render();
-                    setStatus("Cancelled straight-edge path.");
+                    setStatus("Cancelled path");
                     return;
                 }
                 if (
@@ -6682,7 +6563,7 @@
                 board.activeLayerId = null;
                 updateControls();
                 render();
-                setStatus("Layer deselected; Copy uses the canvas.");
+                setStatus("Canvas");
             }
             return;
         }

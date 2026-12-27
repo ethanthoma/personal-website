@@ -208,7 +208,7 @@ async function ensureRuntime() {
         self.postMessage({
             type: "status",
             stage: "runtime",
-            message: "Loading local cutout engine…",
+            message: "Loading cutout engine…",
         });
 
         if (!transformersLib) {
@@ -267,7 +267,7 @@ async function ensureRuntime() {
                     type: "status",
                     stage: "download",
                     modelLabel: candidate.label,
-                    message: `Loading ${candidate.label} (cached locally)…`,
+                    message: `Loading ${candidate.label}…`,
                 });
                 runtime = await loadCandidate(transformersLib, candidate);
                 self.postMessage({
