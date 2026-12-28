@@ -27,3 +27,9 @@ func noofTermsHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", pageCacheControl)
 	pages.NoofTerms{}.View().Render(r.Context(), w)
 }
+
+func cvHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Disposition", `inline; filename="Ethan_Thoma_CV.pdf"`)
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	http.ServeFile(w, r, "public/cv.pdf")
+}

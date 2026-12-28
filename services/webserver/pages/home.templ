@@ -58,10 +58,10 @@ templ (p Home) View(posts []internal.Post) {
 		<article class="row-start-1 col-[2/-2] [&_a:not(.work-card)]:text-blue [&>header+div]:mt-m [&>header+div]:space-y-xs">
 			@components.PageHeader{
 				Title:   "Ethan Thoma",
-				Tagline: "Cofounder @ gentrail.ai",
+				Tagline: "ML researcher · Vancouver, BC",
 			}.View() {
 				<p class="text-content/90">
-					I work on machine learning, mainly language models and reinforcement learning. I'm interested in how models represent information and how to make their reasoning understandable and editable. Outside research, I build games and creative tools.
+					I study how small language models use structured intermediate representations, recurrent computation, and inference-time compute. I care about small, capable models that anyone can train and run locally. Outside research, I build systems tools and games.
 				</p>
 				<div class="flex flex-wrap items-baseline gap-x-s gap-y-2xs text-s">
 					<a
@@ -71,15 +71,15 @@ templ (p Home) View(posts []internal.Post) {
 					>Email me <span aria-hidden="true">→</span></a>
 					<a
 						class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue"
-						href="https://raw.githubusercontent.com/ethanthoma/personal-website/main/docs/Resume.pdf"
-					>Read my resume</a>
+						href="/cv.pdf"
+					>CV (PDF)</a>
 				</div>
 			}
 			<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">What I'm working on</h2>
 			<div class="grid sm:grid-cols-3 gap-xs mt-xs">
 				<a href="https://matterstateresearch.com" class="border work-card group border-content/35 p-xs text-content/90 hover:border-content/65 focus-visible:outline-offset-4">
 					<h3 class="underline underline-offset-2 decoration-content/40 text-content group-hover:text-blue">Matter State Research</h3>
-					<p class="font-sans leading-normal text-body text-content/90 mt-2xs">Independent research into interpretable language models and structured reasoning.</p>
+					<p class="font-sans leading-normal text-body text-content/90 mt-2xs">Independent research on small structured models, learned optimizers, and decision models.</p>
 				</a>
 				<a href="https://gentrail.ai" class="border work-card group border-content/35 p-xs text-content/90 hover:border-content/65 focus-visible:outline-offset-4">
 					<h3 class="underline underline-offset-2 decoration-content/40 text-content group-hover:text-blue">gentrail.ai</h3>
@@ -90,7 +90,35 @@ templ (p Home) View(posts []internal.Post) {
 					<p class="font-sans leading-normal text-body text-content/90 mt-2xs">Game studio. Currently building Crowns Adrift, a roguelike city builder.</p>
 				</a>
 			</div>
-			<p class="font-sans text-s mt-xs text-content/60">Something to play: <a href="/tools/globle" class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue">Globle →</a></p>
+			<p class="font-sans text-s mt-xs text-content/60">
+				Local tools:{ " " }
+				<a href="/tools/image-editor" class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue">Image editor</a>
+				<span aria-hidden="true" class="text-content/40">· </span>
+				<a href="/tools/globle" class="underline underline-offset-2 decoration-content/40 hover:text-blue hover:decoration-blue">Globle</a>
+			</p>
+			if len(internal.Research) > 0 {
+				<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">Research</h2>
+				<ul class="space-y-s mt-xs">
+					for _, item := range internal.Research {
+						<li>
+							<div class="flex relative flex-col items-start min-w-0 sm:flex-row sm:items-baseline gap-3xs sm:gap-xs">
+								<span class="hidden absolute inset-x-0 h-px sm:block top-[calc(0.5lh-0.5px)] bg-content/15"></span>
+								<span class="relative min-w-0 sm:flex-1">
+									<span class="bg-base box-decoration-clone sm:pr-2xs-xs">
+										if item.URL != "" {
+											<a href={ templ.URL(item.URL) } class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue">{ item.Title }</a>
+										} else {
+											<span class="text-content">{ item.Title }</span>
+										}
+									</span>
+								</span>
+								<span class="relative tabular-nums shrink-0 bg-base box-decoration-clone text-content/60 sm:pl-2xs-xs">{ item.Meta }</span>
+							</div>
+							<p class="font-sans text-s text-content/70 mt-3xs leading-relaxed">{ item.Summary }</p>
+						</li>
+					}
+				</ul>
+			}
 			if len(posts) > 0 {
 				<h2 class="font-medium tracking-wider uppercase mt-xl text-s text-content">Writing</h2>
 				<ol id="posts-list" class="flex flex-col mt-3xs">

@@ -129,7 +129,7 @@ func middlewareCache(next http.Handler) http.Handler {
 		}
 
 		// ServeContent owns static validators (strong ETag, ranges); buffering would re-hash them and break ranges.
-		if strings.HasPrefix(r.URL.Path, "/public/") {
+		if strings.HasPrefix(r.URL.Path, "/public/") || r.URL.Path == "/cv.pdf" {
 			next.ServeHTTP(w, r)
 			return
 		}

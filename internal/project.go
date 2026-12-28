@@ -65,9 +65,19 @@ var Projects = []Project{
 		Url:   "https://github.com/ethanthoma/interaction-net",
 	},
 	{
+		Date:  time.Date(2024, 8, 16, 0, 0, 0, 0, time.Local),
+		Title: "Decision Transformer in tinygrad",
+		Url:   "https://github.com/ethanthoma/decision-transformer",
+	},
+	{
 		Date:  time.Date(2024, 7, 8, 0, 0, 0, 0, time.Local),
 		Title: "Zensor: a Zig tensor library",
 		Url:   "https://github.com/ethanthoma/zensor",
 		WIP:   true,
+	},
+	{
+		Date:  time.Date(2024, 6, 20, 0, 0, 0, 0, time.Local),
+		Title: "Graph Attention Networks in tinygrad",
+		Url:   "https://github.com/ethanthoma/graph-attention-network",
 	},
 }

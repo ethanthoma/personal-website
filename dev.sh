@@ -103,7 +103,7 @@ air \
     --build.cmd "rsync -a ./services/webserver/public/ ./public --exclude='*.css' && curl -sf http://localhost:${PROXY_PORT}/_templ/reload > /dev/null 2>&1 || true" \
     --build.entrypoint "$(command -v true)" \
     --build.include_dir "services/webserver/public" \
-    --build.include_ext "js,css,svg,png,jpg,ico,woff,woff2,ttf,json" \
+    --build.include_ext "js,css,svg,png,jpg,ico,woff,woff2,ttf,json,pdf" \
     --build.exclude_dir "tmp" \
     -log.silent "true" \
     &
