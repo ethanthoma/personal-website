@@ -14,22 +14,11 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
-      - name: Nix cache scope
-        id: nix
-        run: |
-          ver=$(nix --version | awk '{print $NF}')
-          cols=$(sudo sqlite3 -noheader -list 'file:/nix/var/nix/db/db.sqlite?mode=ro&immutable=1' "SELECT count(*) FROM pragma_table_info('ValidPaths');" 2>/dev/null || echo 0)
-          echo "scope=${ver}-s${cols}" >> "$GITHUB_OUTPUT"
       - name: Cache Nix store
-        uses: nix-community/cache-nix-action@v7
+        uses: DeterminateSystems/magic-nix-cache-action@v15
         with:
-          primary-key: nix-${{ runner.os }}-${{ steps.nix.outputs.scope }}-${{ hashFiles('**/*.nix', 'flake.lock', 'gomod2nix.toml', 'go.sum') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-${{ steps.nix.outputs.scope }}-
-          gc-max-store-size-linux: 1G
-          purge: true
-          purge-prefixes: nix-${{ runner.os }}-
-          purge-created: 0
-          purge-primary-key: never
+          use-gha-cache: true
+          use-flakehub: false
       - name: Build webserver
         run: nix build .#default
       - name: Start server
