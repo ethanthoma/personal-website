@@ -15,7 +15,7 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("Home handler: rendering with %d posts", len(posts))
 	w.Header().Set("Cache-Control", pageCacheControl)
-	pages.Home{Downloads: cache.MonthlyDownloads()}.View(posts).Render(r.Context(), w)
+	pages.Home{Downloads: cache.AllTimeDownloads()}.View(posts).Render(r.Context(), w)
 }
 
 func notFoundHandler(w http.ResponseWriter, r *http.Request) {

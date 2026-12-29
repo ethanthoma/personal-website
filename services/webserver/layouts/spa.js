@@ -95,11 +95,9 @@
     }
 
     document.addEventListener("click", (e) => {
-        const btn = e.target?.closest?.("#show-all-posts, #show-all-projects");
+        const btn = e.target?.closest?.("button[data-show-all-list]");
         if (!btn) return;
-        const list = document.querySelector(
-            btn.id === "show-all-posts" ? "#posts-list" : "#projects-list",
-        );
+        const list = document.querySelector(btn.dataset.showAllList);
         if (list) for (const li of list.children) li.hidden = false;
         btn.hidden = true;
     });

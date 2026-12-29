@@ -38,10 +38,10 @@ templ (p Home) View(posts []internal.Post) {
 	{{
 		sort.SliceStable(posts, func(i, j int) bool { return posts[i].Date.After(posts[j].Date) })
 
-		plugins := slices.Clone(internal.PiPlugins)
-		sort.SliceStable(plugins, func(i, j int) bool {
-			left, leftKnown := p.Downloads[plugins[i].Package()]
-			right, rightKnown := p.Downloads[plugins[j].Package()]
+		releases := slices.Clone(internal.Releases)
+		sort.SliceStable(releases, func(i, j int) bool {
+			left, leftKnown := p.Downloads[releases[i].Package]
+			right, rightKnown := p.Downloads[releases[j].Package]
 			if leftKnown != rightKnown {
 				return leftKnown
 			}
@@ -142,6 +142,7 @@ templ (p Home) View(posts []internal.Post) {
 				if len(posts) > homeListLimit {
 					<button
 						id="show-all-posts"
+						data-show-all-list="#posts-list"
 						type="button"
 						class="font-sans cursor-pointer hover:underline text-s py-3xs text-content/70 underline-offset-4"
 					>{ fmt.Sprintf("Show all %d posts", len(posts)) }</button>
@@ -176,34 +177,49 @@ templ (p Home) View(posts []internal.Post) {
 				if len(projects) > homeListLimit {
 					<button
 						id="show-all-projects"
+						data-show-all-list="#projects-list"
 						type="button"
 						class="font-sans cursor-pointer hover:underline text-s py-3xs text-content/70 underline-offset-4"
 					>{ fmt.Sprintf("Show all %d projects", len(projects)) }</button>
 				}
 			}
 			<div class="flex flex-wrap justify-between items-baseline gap-xs mt-xl text-s">
-				<h2 class="font-medium tracking-wider uppercase text-content">Pi plugins</h2>
-				<span class="font-sans text-content/70">Downloads/Month</span>
+				<h2 class="font-medium tracking-wider uppercase text-content">Plugins &amp; mods</h2>
+				<span class="font-sans text-content/70">Downloads</span>
 			</div>
-			<ul class="space-y-xs mt-xs">
-				for _, plugin := range plugins {
-					{{ name := plugin.Package() }}
-					<li>
+			<ul id="releases-list" class="flex flex-col gap-xs mt-xs">
+				for index, release := range releases {
+					<li
+						if index >= homeListLimit {
+							hidden
+						}
+					>
 						<div class="flex items-center gap-xs">
-							<a href={ "https://www.npmjs.com/package/" + name } class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue">{ plugin.Name }</a>
+							<span class="flex items-baseline gap-2xs min-w-0">
+								<a href={ templ.URL(release.URL) } class="underline underline-offset-2 decoration-blue/40 hover:decoration-blue">{ release.Name }</a>
+								<span class="font-sans text-s text-content/50">{ release.Platform }</span>
+							</span>
 							<span class="h-px flex-1 bg-content/15"></span>
 							<span class="tabular-nums text-content/60">
-								if count, ok := p.Downloads[name]; ok {
+								if count, ok := p.Downloads[release.Package]; ok {
 									{ formatDownloads(count) }
 								} else {
 									<span title="Downloads unavailable">—</span>
 								}
 							</span>
 						</div>
-						<p class="font-sans text-s text-content/70">{ plugin.Description }</p>
+						<p class="font-sans text-s text-content/70">{ release.Description }</p>
 					</li>
 				}
 			</ul>
+			if len(releases) > homeListLimit {
+				<button
+					id="show-all-releases"
+					data-show-all-list="#releases-list"
+					type="button"
+					class="font-sans cursor-pointer hover:underline text-s py-3xs mt-3xs text-content/70 underline-offset-4"
+				>{ fmt.Sprintf("Show all %d plugins & mods", len(releases)) }</button>
+			}
 		</article>
 	}
 }
